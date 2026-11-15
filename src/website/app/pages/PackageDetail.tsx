@@ -26,6 +26,7 @@ import {
   Maximize2,
   X,
   PhoneCall,
+  QrCode,
 } from "lucide-react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
@@ -140,6 +141,7 @@ export default function PackageDetail({ initialPackage }: { initialPackage?: any
   const [selectedRouteDay, setSelectedRouteDay] = useState<number | null>(null);
   const [showInclusions, setShowInclusions] = useState(false);
   const [showExclusions, setShowExclusions] = useState(false);
+  const [showPaymentQr, setShowPaymentQr] = useState(false);
 
   // Keep packageData in sync when initialPackage or identifier changes across navigations
   useEffect(() => {
@@ -1606,8 +1608,108 @@ export default function PackageDetail({ initialPackage }: { initialPackage?: any
                 </a>
               </div>
             </div>
+
+            {/* Scan & Pay to Book */}
+            <div className="bg-white dark:bg-gray-900 rounded-3xl border border-slate-200/80 dark:border-gray-800 shadow-2xl p-6 space-y-4">
+              <div className="flex items-center gap-2.5">
+                <QrCode className="w-5 h-5 text-[var(--theme-primary)]" />
+                <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wide">
+                  Scan &amp; Pay to Book
+                </h3>
+              </div>
+
+              <p className="text-xs text-center text-gray-600 dark:text-gray-300 leading-relaxed">
+                Pay your booking amount securely via UPI (GPay, PhonePe, Paytm).
+              </p>
+
+              <button
+                onClick={() => setShowPaymentQr(true)}
+                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-bold text-sm text-white shadow-md transition-all hover:scale-[1.02] active:scale-95 cursor-pointer"
+                style={{ background: "linear-gradient(135deg, var(--theme-primary), var(--theme-secondary, var(--theme-primary)))" }}
+              >
+                <QrCode className="w-4 h-4" />
+                <span>View Payment QR Code</span>
+              </button>
+
+              <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900/60 flex items-start gap-2.5">
+                <FontAwesomeIcon icon={faWhatsapp} className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                <p className="text-xs text-emerald-800 dark:text-emerald-300 font-medium leading-relaxed">
+                  After booking, please share your payment screenshot on WhatsApp at{" "}
+                  <a
+                    href={getWhatsAppUrl(
+                      "9711900590",
+                      "Hello! I have completed the payment for my booking. Sharing the screenshot here."
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-black underline hover:text-emerald-900 dark:hover:text-emerald-200"
+                  >
+                    +91 97119 00590
+                  </a>{" "}
+                  to confirm your booking.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
+
+        {/* ━━━ Payment QR Code Modal (zoomed) ━━━ */}
+        {showPaymentQr && (
+          <div
+            className="fixed inset-0 z-[999999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setShowPaymentQr(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Payment QR code"
+          >
+            <div
+              className="relative w-full max-w-sm bg-white dark:bg-gray-900 rounded-3xl shadow-2xl p-6 sm:p-8 text-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={() => setShowPaymentQr(false)}
+                type="button"
+                aria-label="Close"
+                className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center bg-slate-100 dark:bg-gray-800 hover:bg-slate-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-full transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <h3 className="text-base font-black text-gray-900 dark:text-white uppercase tracking-wide mb-4">
+                Scan &amp; Pay to Book
+              </h3>
+
+              <img
+                src="/uploads/booking-payment-qr.png"
+                alt="Scan this QR code with any UPI app to pay and book this package"
+                className="w-full max-w-[280px] mx-auto rounded-2xl border border-slate-200 dark:border-gray-700 shadow-sm object-contain bg-white p-3"
+              />
+
+              <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed mt-4">
+                Scan with any UPI app (GPay, PhonePe, Paytm) to securely pay your booking amount.
+              </p>
+
+              <div className="mt-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900/60 flex items-start gap-2.5 text-left">
+                <FontAwesomeIcon icon={faWhatsapp} className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                <p className="text-xs text-emerald-800 dark:text-emerald-300 font-medium leading-relaxed">
+                  After booking, please share your payment screenshot on WhatsApp at{" "}
+                  <a
+                    href={getWhatsAppUrl(
+                      "9711900590",
+                      "Hello! I have completed the payment for my booking. Sharing the screenshot here."
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-black underline hover:text-emerald-900 dark:hover:text-emerald-200"
+                  >
+                    +91 97119 00590
+                  </a>{" "}
+                  to confirm your booking.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* ━━━ Section K: Related Packages ━━━ */}
         {relatedPackages.length > 0 && (
