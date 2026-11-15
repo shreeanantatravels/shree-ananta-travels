@@ -149,6 +149,25 @@ export default function BlogDetailPage({
       }
     });
 
+    // If no markdown headings matched, parse HTML <h2> and <h3> tags
+    if (items.length === 0) {
+      const htmlHeadingRegex = /<h([23])[^>]*>([\s\S]*?)<\/h\1>/gi;
+      let htmlMatch;
+      while ((htmlMatch = htmlHeadingRegex.exec(contentToParse)) !== null) {
+        const level = parseInt(htmlMatch[1], 10);
+        const rawText = htmlMatch[2].replace(/<[^>]+>/g, '').trim();
+        const cleanText = rawText.replace(/^\*+|\*+$/g, '').replace(/^_+|_+$/g, '').trim();
+        if (cleanText.toLowerCase().includes('frequently asked questions')) continue;
+        const id = cleanText
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        if (cleanText) {
+          items.push({ id, text: cleanText, level });
+        }
+      }
+    }
+
     return items;
   }, [cleanContent, article.content]);
 
@@ -389,7 +408,7 @@ export default function BlogDetailPage({
                   rehypePlugins={[rehypeRaw]}
                   components={{
                     table: ({ node, children, ...props }) => (
-                      <div className="overflow-x-auto my-8 rounded-xl border border-gray-200 shadow-sm">
+                      <div className="overflow-x-auto my-8 rounded-2xl border border-slate-200/90 shadow-sm bg-white">
                         <table className="w-full text-left text-sm border-collapse" {...props}>
                           {children}
                         </table>
@@ -401,22 +420,22 @@ export default function BlogDetailPage({
                       </thead>
                     ),
                     tbody: ({ node, children, ...props }) => (
-                      <tbody className="divide-y divide-gray-100 bg-white text-gray-700" {...props}>
+                      <tbody className="divide-y divide-slate-100 bg-white text-slate-700 [&_tr:nth-child(even)]:bg-slate-50/60 [&_tr:hover]:bg-amber-50/40 [&_tr]:transition-colors" {...props}>
                         {children}
                       </tbody>
                     ),
                     tr: ({ node, children, ...props }) => (
-                      <tr className="hover:bg-amber-50/40 transition-colors odd:bg-white even:bg-gray-50/50" {...props}>
+                      <tr {...props}>
                         {children}
                       </tr>
                     ),
                     th: ({ node, children, ...props }) => (
-                      <th className="py-3.5 px-4 font-bold border-b border-gray-200 text-xs sm:text-sm tracking-wide text-white" {...props}>
+                      <th className="py-3.5 px-4 font-bold border-b border-[#162d59] text-xs sm:text-sm tracking-wide text-white bg-[#0a1c3d]" {...props}>
                         {children}
                       </th>
                     ),
                     td: ({ node, children, ...props }) => (
-                      <td className="py-3.5 px-4 text-xs sm:text-sm align-top leading-relaxed text-gray-700" {...props}>
+                      <td className="py-3.5 px-4 text-xs sm:text-sm align-top leading-relaxed text-slate-700" {...props}>
                         {children}
                       </td>
                     ),
