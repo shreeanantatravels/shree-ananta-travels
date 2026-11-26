@@ -380,6 +380,20 @@ export const VERIFIED_DESTINATIONS: Record<string, GeoPoint> = {
     country: "Bhutan",
     aliases: ["tiger nest", "tigers nest", "tiger s nest", "taktsang", "paro taktsang", "tiger s nest monastery", "tigers nest monastery"]
   },
+  dochula_pass: {
+    lat: 27.4925,
+    lng: 89.7523,
+    name: "Dochula Pass (108 Chortens)",
+    country: "Bhutan",
+    aliases: ["dochula", "dochula pass", "108 chortens", "dochu la"]
+  },
+  punakha: {
+    lat: 27.5816,
+    lng: 89.8631,
+    name: "Punakha Valley & Dzong",
+    country: "Bhutan",
+    aliases: ["punakha", "punakha dzong", "chimi lhakhang", "punakha suspension bridge"]
+  },
   hanoi: { lat: 21.0285, lng: 105.8542, name: "Hanoi", country: "Vietnam" },
   danang: { lat: 16.0544, lng: 108.2022, name: "Da Nang", country: "Vietnam", aliases: ["hoi an"] },
 };
