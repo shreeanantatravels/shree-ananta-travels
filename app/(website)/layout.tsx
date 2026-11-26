@@ -59,7 +59,7 @@ function getSiteGraphSchema(phone: string) {
         "Kailash and Adi Kailash Yatra Agency in India. Providing complete Tibet permits, certified Sherpas, pure veg meals, and customized domestic & international tour packages.",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "E91, East of Kailash",
+        streetAddress: "East of Kailash",
         addressLocality: "Delhi",
         postalCode: "110065",
         addressCountry: "IN",

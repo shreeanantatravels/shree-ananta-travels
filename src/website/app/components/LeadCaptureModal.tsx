@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from 'react';
-import { X, CheckCircle2, Loader2, MapPin, User, Phone, Users, Compass, IndianRupee, Headset, Send, Lock } from 'lucide-react';
+import { X, CheckCircle2, Loader2, MapPin, User, Phone, Users, Compass, IndianRupee, Headset, Send, Lock, MessageSquare } from 'lucide-react';
 import { toast } from 'sonner';
 
 const POPULAR_DESTINATIONS = [
@@ -35,6 +35,7 @@ export function LeadCaptureModal() {
     phone: '',
     destination: 'Kashmir',
     passengers: '2',
+    specialRequests: '',
   });
   const nameRef = useRef<HTMLInputElement>(null);
 
@@ -78,6 +79,7 @@ export function LeadCaptureModal() {
           destination: formData.destination,
           toLocation: formData.destination,
           passengers: formData.passengers,
+          specialRequests: formData.specialRequests.trim() || undefined,
         }),
       });
 
@@ -89,7 +91,7 @@ export function LeadCaptureModal() {
         setTimeout(() => {
           handleClose();
           setSubmitted(false);
-          setFormData({ name: '', phone: '', destination: 'Kashmir', passengers: '2' });
+          setFormData({ name: '', phone: '', destination: 'Kashmir', passengers: '2', specialRequests: '' });
         }, 2800);
       } else {
         toast.error(data.message || 'Failed to submit request.');
@@ -331,6 +333,26 @@ export function LeadCaptureModal() {
                     );
                   })}
                 </div>
+              </div>
+
+              {/* 5. Special Request / Note Field (Optional) */}
+              <div>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1 flex items-center justify-between">
+                  <span className="flex items-center gap-1">
+                    <MessageSquare size={13} style={{ color: 'var(--theme-primary, #d97706)' }} />
+                    <span>Special Request / Note</span>
+                  </span>
+                  <span className="text-gray-400 font-normal text-[10px]">Optional</span>
+                </label>
+                <input
+                  type="text"
+                  name="specialRequests"
+                  value={formData.specialRequests}
+                  onChange={(e) => setFormData({ ...formData, specialRequests: e.target.value })}
+                  placeholder="e.g. Flight needed, hotel preference, travel dates..."
+                  className="w-full h-10 sm:h-11 px-3 sm:px-3.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-50/70 dark:bg-zinc-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all font-medium"
+                  style={{ '--tw-ring-color': 'var(--theme-primary, #d97706)' } as React.CSSProperties}
+                />
               </div>
 
               {/* Submit CTA Button */}

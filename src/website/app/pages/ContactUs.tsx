@@ -27,7 +27,7 @@ import { toast } from 'sonner';
 export default function ContactUs() {
   const { siteConfig, agent } = useAgent();
 
-  const address = siteConfig?.address || 'E91, East of Kailash, Delhi 110065';
+  const address = siteConfig?.address || 'East of Kailash, New Delhi 110065';
   const rawPhone = siteConfig?.contactPhone || agent?.whatsapp || '';
   const displayPhone = getDisplayPhone(rawPhone);
   const telHref = getTelHref(rawPhone);

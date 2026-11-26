@@ -377,6 +377,30 @@ interface CardProps {
   onStatusChange: (leadId: string | number, newStatus: string) => void;
 }
 
+// ── LeadNoteBlock (Full View & Scrollable for Long Content) ───────────────────
+
+function LeadNoteBlock({ message }: { message?: string }) {
+  if (!message || !message.trim()) return null;
+
+  return (
+    <div className="bg-rose-50 rounded-lg p-2.5 border border-rose-200">
+      <div className="flex items-start gap-2">
+        <div className="w-5 h-5 bg-rose-100 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
+          <MessageSquare className="w-3 h-3 text-rose-700" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="text-[9px] font-bold text-rose-800 uppercase tracking-wide mb-1">
+            Note
+          </div>
+          <div className="max-h-36 overflow-y-auto pr-1 text-xs text-slate-700 leading-relaxed break-words whitespace-pre-wrap select-text">
+            {message}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── LeadCard ───────────────────────────────────────────────────────────────────
 
 export function LeadCard({
@@ -425,23 +449,7 @@ export function LeadCard({
 
           <ContactBlock phone={form.phone} email={form.email} />
 
-          {form.message && (
-            <div className="bg-rose-50 rounded-lg p-2 border border-rose-200">
-              <div className="flex items-start gap-1.5">
-                <div className="w-5 h-5 bg-rose-100 rounded flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <MessageSquare className="w-3 h-3 text-rose-700" />
-                </div>
-                <div>
-                  <div className="text-[9px] font-bold text-rose-800 uppercase tracking-wide mb-0.5">
-                    Note
-                  </div>
-                  <p className="text-xs text-slate-700 leading-snug line-clamp-2">
-                    {form.message}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+          <LeadNoteBlock message={form.message} />
         </div>
 
         <div className="mt-auto px-2.5 pb-2.5">

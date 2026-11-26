@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import connectDB from '@/lib/db/connect';
 import Lead from '@/lib/db/models/Lead';
 import { getAuthUserId } from '@/lib/auth';
+import { sendLeadNotificationEmail } from '@/lib/utils/email';
 
 export async function GET(req: Request) {
   try {
@@ -94,6 +95,11 @@ export async function POST(req: Request) {
     }
 
     const newLead = await Lead.create(sanitized);
+
+    // Send instant lead alert email via Resend (non-blocking)
+    sendLeadNotificationEmail(newLead).catch((err) => {
+      console.error('Lead notification email trigger failed:', err);
+    });
 
     return NextResponse.json({ success: true, data: newLead }, { status: 201 });
   } catch (error: any) {

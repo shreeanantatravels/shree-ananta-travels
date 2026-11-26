@@ -90,6 +90,13 @@ export const VERIFIED_DESTINATIONS: Record<string, GeoPoint> = {
   kausani: { lat: 29.8543, lng: 79.5967, name: "Kausani", state: "Uttarakhand" },
   almora: { lat: 29.5971, lng: 79.6591, name: "Almora", state: "Uttarakhand" },
   ranikhet: { lat: 29.6434, lng: 79.4322, name: "Ranikhet", state: "Uttarakhand" },
+  kainchi_dham: {
+    lat: 29.4239,
+    lng: 79.5165,
+    name: "Kainchi Dham (Neem Karoli Baba)",
+    state: "Uttarakhand",
+    aliases: ["kainchi dham", "kainchidham", "neem karoli baba", "neem karoli baba ashram", "kainchi"]
+  },
   chopta: { lat: 30.4853, lng: 79.1764, name: "Chopta", state: "Uttarakhand" },
   tungnath: { lat: 30.4891, lng: 79.2173, name: "Tungnath", state: "Uttarakhand" },
   chandrashila: { lat: 30.4900, lng: 79.2200, name: "Chandrashila", state: "Uttarakhand" },
@@ -104,7 +111,7 @@ export const VERIFIED_DESTINATIONS: Record<string, GeoPoint> = {
   mana: { lat: 30.7644, lng: 79.4975, name: "Mana Village", state: "Uttarakhand", aliases: ["mana"] },
 
   // ━━━ HIMACHAL, PUNJAB, KASHMIR & LADAKH ━━━
-  delhi: { lat: 28.6139, lng: 77.2090, name: "Delhi", state: "Delhi", aliases: ["new delhi", "igi airport"] },
+  delhi: { lat: 28.6139, lng: 77.2090, name: "Delhi", state: "Delhi", aliases: ["new delhi", "igi airport", "delhi airport", "delhi drop", "del"] },
   shimla: { lat: 31.1048, lng: 77.1734, name: "Shimla", state: "Himachal Pradesh", aliases: ["kufri"] },
   manali: { lat: 32.2432, lng: 77.1892, name: "Manali", state: "Himachal Pradesh", aliases: ["solang valley", "rohtang"] },
   dharamshala: { lat: 32.2190, lng: 76.3234, name: "Dharamshala", state: "Himachal Pradesh", aliases: ["mcleod ganj", "mcleodganj"] },
@@ -177,16 +184,157 @@ export const VERIFIED_DESTINATIONS: Record<string, GeoPoint> = {
   kathmandu: { lat: 27.7172, lng: 85.3240, name: "Kathmandu", country: "Nepal", aliases: ["pashupatinath"] },
   pokhara: { lat: 28.2096, lng: 83.9856, name: "Pokhara", country: "Nepal", aliases: ["fewa lake"] },
 
-  // ━━━ TOP INTERNATIONAL ━━━
-  dubai: { lat: 25.2048, lng: 55.2708, name: "Dubai", country: "UAE", aliases: ["burj khalifa"] },
-  abudhabi: { lat: 24.4539, lng: 54.3773, name: "Abu Dhabi", country: "UAE", aliases: ["sheikh zayed"] },
-  singapore: { lat: 1.3521, lng: 103.8198, name: "Singapore", country: "Singapore", aliases: ["changi", "sentosa"] },
+  // ━━━ TOP INTERNATIONAL: DUBAI & UAE ━━━
+  dubai: { lat: 25.2048, lng: 55.2708, name: "Dubai City", country: "UAE" },
+  dubai_airport: {
+    lat: 25.2532,
+    lng: 55.3657,
+    name: "Dubai International Airport (DXB)",
+    country: "UAE",
+    aliases: ["dxb", "dubai airport", "dxb airport", "dubai international airport", "dubai intl airport"]
+  },
+  bur_dubai: {
+    lat: 25.2575,
+    lng: 55.2972,
+    name: "Bur Dubai & Deira Souks",
+    country: "UAE",
+    aliases: ["bur dubai", "burdubai", "deira", "admiral plaza", "meena bazaar", "gold souk", "spice souk", "dubai creek"]
+  },
+  dubai_marina: {
+    lat: 25.0805,
+    lng: 55.1403,
+    name: "Dubai Marina",
+    country: "UAE",
+    aliases: ["marina dhow cruise", "marina", "dubai marina", "jbr", "jumeirah beach residence", "dhow cruise marina", "dhow cruise"]
+  },
+  burj_khalifa: {
+    lat: 25.1972,
+    lng: 55.2744,
+    name: "Burj Khalifa & Downtown Dubai",
+    country: "UAE",
+    aliases: ["burj khalifa", "dubai mall", "downtown dubai", "downtown", "burj khalifa 124th floor", "burj khalifa 124th"]
+  },
+  desert_safari: {
+    lat: 24.9608,
+    lng: 55.5947,
+    name: "Arabian Desert Safari",
+    country: "UAE",
+    aliases: ["desert safari", "arabian desert", "lahbab", "dune bashing", "desert safari camp", "arabian desert safari camp"]
+  },
+  burj_al_arab: {
+    lat: 25.1412,
+    lng: 55.1852,
+    name: "Burj Al Arab & Jumeirah",
+    country: "UAE",
+    aliases: ["burj al arab", "jumeirah", "jumeirah beach", "atlantis", "palm jumeirah"]
+  },
+  museum_of_the_future: {
+    lat: 25.2192,
+    lng: 55.2819,
+    name: "Museum of the Future",
+    country: "UAE",
+    aliases: ["museum of the future", "motf"]
+  },
+  abudhabi: { lat: 24.4539, lng: 54.3773, name: "Abu Dhabi", country: "UAE", aliases: ["sheikh zayed", "baps temple"] },
+  // ━━━ TOP INTERNATIONAL: SINGAPORE ━━━
+  singapore: { lat: 1.3521, lng: 103.8198, name: "Singapore City", country: "Singapore" },
+  singapore_airport: {
+    lat: 1.3644,
+    lng: 103.9915,
+    name: "Singapore Changi Airport (SIN)",
+    country: "Singapore",
+    aliases: ["changi airport", "changi", "sin airport", "singapore airport", "jewel changi"]
+  },
+  singapore_cruise_centre: {
+    lat: 1.2707,
+    lng: 103.8617,
+    name: "Marina Bay Cruise Centre",
+    country: "Singapore",
+    aliases: ["cruise terminal", "marina bay cruise centre", "singapore cruise centre", "cruise centre"]
+  },
+  hotel_boss_singapore: {
+    lat: 1.3051,
+    lng: 103.8596,
+    name: "Hotel Boss & Bugis District",
+    country: "Singapore",
+    aliases: ["hotel boss", "bugis", "jalan sultan", "kampong glam", "singapore hotel", "central singapore"]
+  },
+  gardens_by_the_bay: {
+    lat: 1.2816,
+    lng: 103.8636,
+    name: "Gardens by the Bay",
+    country: "Singapore",
+    aliases: ["gardens by the bay", "garden by the bay", "flower dome", "cloud forest", "supertree grove", "supertree", "marina bay"]
+  },
+  sentosa_island: {
+    lat: 1.2540,
+    lng: 103.8238,
+    name: "Sentosa Island & Cable Car",
+    country: "Singapore",
+    aliases: ["sentosa island", "sentosa", "madame tussauds", "cable car", "wings of time", "images of singapore"]
+  },
+  universal_studios_singapore: {
+    lat: 1.2568,
+    lng: 103.8230,
+    name: "Universal Studios Singapore",
+    country: "Singapore",
+    aliases: ["universal studios", "universal studios singapore", "uss", "resorts world sentosa", "universal studio"]
+  },
   bangkok: { lat: 13.7563, lng: 100.5018, name: "Bangkok", country: "Thailand" },
   phuket: { lat: 7.8804, lng: 98.3923, name: "Phuket", country: "Thailand", aliases: ["patong"] },
   pattaya: { lat: 12.9276, lng: 100.8771, name: "Pattaya", country: "Thailand" },
   krabi: { lat: 8.0863, lng: 98.9063, name: "Krabi", country: "Thailand", aliases: ["ao nang"] },
-  bali: { lat: -8.4095, lng: 115.1889, name: "Bali", country: "Indonesia", aliases: ["kuta", "seminyak", "denpasar"] },
-  ubud: { lat: -8.5069, lng: 115.2625, name: "Ubud", country: "Indonesia" },
+  // ━━━ TOP INTERNATIONAL: BALI & INDONESIA ━━━
+  bali: { lat: -8.4095, lng: 115.1889, name: "Bali Island", country: "Indonesia" },
+  bali_airport: {
+    lat: -8.7482,
+    lng: 115.1672,
+    name: "Ngurah Rai Airport Denpasar (DPS)",
+    country: "Indonesia",
+    aliases: ["denpasar airport", "dps airport", "ngurah rai", "denpasar", "bali airport", "dps"]
+  },
+  kuta_legian: {
+    lat: -8.7053,
+    lng: 115.1772,
+    name: "Kuta & Legian Beach",
+    country: "Indonesia",
+    aliases: ["kuta", "legian", "bliss surfer hotel", "seminyak", "kuta hotel"]
+  },
+  nusa_penida: {
+    lat: -8.7258,
+    lng: 115.4744,
+    name: "Nusa Penida Island",
+    country: "Indonesia",
+    aliases: ["nusa penida", "kelingking", "crystal bay", "broken beach", "angel billabong", "west nusa penida"]
+  },
+  tanjung_benoa_uluwatu: {
+    lat: -8.8291,
+    lng: 115.0849,
+    name: "Tanjung Benoa & Uluwatu Temple",
+    country: "Indonesia",
+    aliases: ["tanjung benoa", "uluwatu", "uluwatu temple", "bintang water sports", "water sports"]
+  },
+  bedugul_ulun_danu: {
+    lat: -8.2752,
+    lng: 115.1654,
+    name: "Ulun Danu Lake Temple & Bedugul",
+    country: "Indonesia",
+    aliases: ["ulun danu", "ulun danu beratan", "bedugul", "handara gate", "lake beratan", "tanah lot"]
+  },
+  kintamani_volcano: {
+    lat: -8.2427,
+    lng: 115.3533,
+    name: "Kintamani Mount Batur Volcano",
+    country: "Indonesia",
+    aliases: ["kintamani", "mount batur", "kintamani volcano", "batur volcano"]
+  },
+  ubud_villa: {
+    lat: -8.5069,
+    lng: 115.2625,
+    name: "Ubud Rainforest & Private Pool Villa",
+    country: "Indonesia",
+    aliases: ["ubud", "bumi linggah", "bali swing", "ubud art market", "tegalalang", "celuk", "ubud hotel"]
+  },
   kualalumpur: { lat: 3.1390, lng: 101.6869, name: "Kuala Lumpur", country: "Malaysia", aliases: ["kl", "petronas"] },
   male: { lat: 4.1755, lng: 73.5093, name: "Malé / Resort Island", country: "Maldives", aliases: ["maldives"] },
   baku: { lat: 40.4093, lng: 49.8671, name: "Baku", country: "Azerbaijan" },
@@ -195,8 +343,43 @@ export const VERIFIED_DESTINATIONS: Record<string, GeoPoint> = {
   colombo: { lat: 6.9271, lng: 79.8612, name: "Colombo", country: "Sri Lanka" },
   kandy: { lat: 7.2906, lng: 80.6337, name: "Kandy", country: "Sri Lanka", aliases: ["temple of the tooth"] },
   bentota: { lat: 6.4259, lng: 79.9958, name: "Bentota", country: "Sri Lanka" },
-  paro: { lat: 27.4287, lng: 89.4164, name: "Paro", country: "Bhutan", aliases: ["tiger nest"] },
-  thimphu: { lat: 27.4728, lng: 89.6393, name: "Thimphu", country: "Bhutan" },
+  // ━━━ BHUTAN & HIMALAYAN GATEWAYS ━━━
+  bagdogra: {
+    lat: 26.6812,
+    lng: 88.3286,
+    name: "Bagdogra Airport (IXB)",
+    state: "West Bengal",
+    country: "India",
+    aliases: ["bagdogra", "ixb", "bagdogra airport", "siliguri"]
+  },
+  phuentsholing: {
+    lat: 26.8622,
+    lng: 89.3837,
+    name: "Phuentsholing (Bhutan Gateway)",
+    country: "Bhutan",
+    aliases: ["phuentsholing", "phuntsholing", "bhutan gate", "jaigaon", "border town"]
+  },
+  thimphu: {
+    lat: 27.4728,
+    lng: 89.6393,
+    name: "Thimphu (Capital of Bhutan)",
+    country: "Bhutan",
+    aliases: ["thimphu", "buddha point", "tashichho dzong", "clock tower", "memorial chorten", "takin preserve", "craft bazaar"]
+  },
+  paro: {
+    lat: 27.4287,
+    lng: 89.4164,
+    name: "Paro Valley",
+    country: "Bhutan",
+    aliases: ["paro", "paro valley", "paro dzong", "rinpung dzong"]
+  },
+  tigers_nest: {
+    lat: 27.4919,
+    lng: 89.3634,
+    name: "Tiger's Nest Monastery (Paro Taktsang)",
+    country: "Bhutan",
+    aliases: ["tiger nest", "tigers nest", "tiger s nest", "taktsang", "paro taktsang", "tiger s nest monastery", "tigers nest monastery"]
+  },
   hanoi: { lat: 21.0285, lng: 105.8542, name: "Hanoi", country: "Vietnam" },
   danang: { lat: 16.0544, lng: 108.2022, name: "Da Nang", country: "Vietnam", aliases: ["hoi an"] },
 };
@@ -228,26 +411,32 @@ export function lookupCityCoordinates(rawText: string): GeoPoint | null {
     }
   }
 
-  // 3. Whole-word / phrase match against keys, names, and aliases
+  // 3. Whole-word / phrase match against keys, names, and aliases sorted by length descending
+  // This guarantees specific sub-destinations (e.g. "Dubai Marina", "Bur Dubai") match before broad parent names (e.g. "Dubai")
+  interface MatchCandidate {
+    phrase: string;
+    point: GeoPoint;
+  }
+  const matchCandidates: MatchCandidate[] = [];
   for (const [key, point] of Object.entries(VERIFIED_DESTINATIONS)) {
-    const keyEscaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const nameEscaped = point.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const regex = new RegExp(`\\b${keyEscaped}\\b`, "i");
-    const nameRegex = new RegExp(`\\b${nameEscaped}\\b`, "i");
-
-    if (regex.test(cleaned) || nameRegex.test(cleaned)) {
-      return point;
-    }
-
+    matchCandidates.push({ phrase: point.name.toLowerCase(), point });
     if (point.aliases) {
       for (const alias of point.aliases) {
-        const a = alias.toLowerCase().trim();
-        if (!a) continue;
-        const aliasEscaped = a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        if (new RegExp(`\\b${aliasEscaped}\\b`, "i").test(cleaned)) {
-          return point;
+        if (alias.trim()) {
+          matchCandidates.push({ phrase: alias.toLowerCase().trim(), point });
         }
       }
+    }
+    matchCandidates.push({ phrase: key.toLowerCase(), point });
+  }
+
+  matchCandidates.sort((a, b) => b.phrase.length - a.phrase.length);
+
+  for (const candidate of matchCandidates) {
+    const escaped = candidate.phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`\\b${escaped}\\b`, "i");
+    if (regex.test(cleaned)) {
+      return candidate.point;
     }
   }
 
@@ -298,8 +487,8 @@ export async function resolveCityForDay(day: {
   // When a day has "A → B" or "A to B", the destination of the day is B!
   const textCandidates = [day.route, day.title].filter(Boolean) as string[];
   for (const text of textCandidates) {
-    // If text contains arrows or "to", check the destination part first
-    const arrowParts = text.split(/[→➤\->]+/);
+    // If text contains arrows, bullets, or separators, check the destination part first
+    const arrowParts = text.split(/[→➤\->•|/]+/);
     if (arrowParts.length > 1) {
       const destPart = arrowParts[arrowParts.length - 1].trim();
       const destMatch = lookupCityCoordinates(destPart);

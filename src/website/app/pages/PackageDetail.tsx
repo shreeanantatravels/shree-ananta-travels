@@ -1580,7 +1580,7 @@ export default function PackageDetail({ initialPackage }: { initialPackage?: any
                       <div className={`w-6 h-6 rounded-full ${colors[idx % colors.length]} flex items-center justify-center flex-shrink-0 font-bold`}>
                         ✓
                       </div>
-                      <span>{feature}</span>
+                      <span>{typeof feature === "string" ? feature : (feature as any)?.title ? `${(feature as any).title}${(feature as any).description ? `: ${(feature as any).description}` : ""}` : JSON.stringify(feature)}</span>
                     </div>
                   );
                 })}

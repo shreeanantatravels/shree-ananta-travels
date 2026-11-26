@@ -185,8 +185,8 @@ export function SeoOverviewSection() {
           <div className="flex flex-wrap items-center gap-6 text-xs text-gray-600 dark:text-gray-300">
             <span className="flex items-center gap-2">
               <MapPin className="w-4 h-4 text-[var(--theme-primary)]" />
-              <strong>Delhi Office:</strong> E91, East of Kailash, New Delhi
-              110065
+              <strong>Delhi Office:</strong>{" "}
+              {siteConfig?.address || "East of Kailash, New Delhi 110065"}
             </span>
             <span className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-[var(--theme-primary)]" />
