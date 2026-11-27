@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useAgent, type AgentPackage } from '../context/AgentContext';
 import { Topbar } from '../components/Topbar';
@@ -97,6 +97,16 @@ export default function DestinationLandingPage({
       });
     });
   }, [packages, destinationSlug, siteConfigDest]);
+
+  // Always reset scroll to the very top when navigating between destinations
+  useEffect(() => {
+    if (typeof window !== 'undefined' && !window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      });
+    }
+  }, [destinationSlug]);
 
   // 3. Effective attractions: prioritize initialAttractions passed from server component, fallback to siteConfigDest.attractions
   const effectiveAttractions = useMemo(() => {

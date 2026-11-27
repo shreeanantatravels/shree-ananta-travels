@@ -98,9 +98,11 @@ export const VERIFIED_DESTINATIONS: Record<string, GeoPoint> = {
     aliases: ["kainchi dham", "kainchidham", "neem karoli baba", "neem karoli baba ashram", "kainchi"]
   },
   chopta: { lat: 30.4853, lng: 79.1764, name: "Chopta", state: "Uttarakhand" },
-  tungnath: { lat: 30.4891, lng: 79.2173, name: "Tungnath", state: "Uttarakhand" },
+  tungnath: { lat: 30.4891, lng: 79.2173, name: "Tungnath", state: "Uttarakhand", aliases: ["tungnath", "chandrashila"] },
   chandrashila: { lat: 30.4900, lng: 79.2200, name: "Chandrashila", state: "Uttarakhand" },
+  ukhimath: { lat: 30.5186, lng: 79.0967, name: "Ukhimath", state: "Uttarakhand", aliases: ["omkareshwar temple"] },
   triyuginarayan: { lat: 30.6405, lng: 78.9866, name: "Triyuginarayan Temple", state: "Uttarakhand", aliases: ["triyuginarayan"] },
+  neelkanth: { lat: 30.0789, lng: 78.3344, name: "Neelkanth Mahadev", state: "Uttarakhand", aliases: ["neelkanth", "neelkanth temple"] },
   devprayag: { lat: 30.1459, lng: 78.5986, name: "Devprayag", state: "Uttarakhand" },
   karnaprayag: { lat: 30.2583, lng: 79.2173, name: "Karnaprayag", state: "Uttarakhand", aliases: ["karanprayag"] },
   sonprayag: { lat: 30.6315, lng: 78.9972, name: "Sonprayag", state: "Uttarakhand" },
@@ -112,10 +114,18 @@ export const VERIFIED_DESTINATIONS: Record<string, GeoPoint> = {
 
   // ━━━ HIMACHAL, PUNJAB, KASHMIR & LADAKH ━━━
   delhi: { lat: 28.6139, lng: 77.2090, name: "Delhi", state: "Delhi", aliases: ["new delhi", "igi airport", "delhi airport", "delhi drop", "del"] },
-  shimla: { lat: 31.1048, lng: 77.1734, name: "Shimla", state: "Himachal Pradesh", aliases: ["kufri"] },
-  manali: { lat: 32.2432, lng: 77.1892, name: "Manali", state: "Himachal Pradesh", aliases: ["solang valley", "rohtang"] },
-  dharamshala: { lat: 32.2190, lng: 76.3234, name: "Dharamshala", state: "Himachal Pradesh", aliases: ["mcleod ganj", "mcleodganj"] },
-  dalhousie: { lat: 32.5387, lng: 75.9710, name: "Dalhousie", state: "Himachal Pradesh", aliases: ["khajjiar"] },
+  shimla: { lat: 31.1048, lng: 77.1734, name: "Shimla", state: "Himachal Pradesh", aliases: ["the ridge", "mall road shimla"] },
+  kufri: { lat: 31.0979, lng: 77.2678, name: "Kufri", state: "Himachal Pradesh", aliases: ["mahasu peak", "kufri fun world", "kufri hill"] },
+  manali: { lat: 32.2432, lng: 77.1892, name: "Manali", state: "Himachal Pradesh", aliases: ["old manali"] },
+  kullu: { lat: 31.9579, lng: 77.1095, name: "Kullu", state: "Himachal Pradesh", aliases: ["kullu valley", "bhuntar"] },
+  solang: { lat: 32.3166, lng: 77.1578, name: "Solang Valley", state: "Himachal Pradesh", aliases: ["solang"] },
+  sissu: { lat: 32.4786, lng: 77.1232, name: "Sissu", state: "Himachal Pradesh", aliases: ["atal tunnel", "atal tunnel sissu", "lahaul"] },
+  rohtang: { lat: 32.3716, lng: 77.2466, name: "Rohtang Pass", state: "Himachal Pradesh", aliases: ["rohtang"] },
+  dharamshala: { lat: 32.2190, lng: 76.3234, name: "Dharamshala", state: "Himachal Pradesh", aliases: ["hpca stadium"] },
+  mcleodganj: { lat: 32.2426, lng: 76.3213, name: "McLeod Ganj", state: "Himachal Pradesh", aliases: ["mcleod ganj", "bhagsunag", "dharamkot"] },
+  palampur: { lat: 32.1109, lng: 76.5363, name: "Palampur", state: "Himachal Pradesh", aliases: ["palampur tea gardens"] },
+  dalhousie: { lat: 32.5387, lng: 75.9710, name: "Dalhousie", state: "Himachal Pradesh" },
+  khajjiar: { lat: 32.5511, lng: 76.0617, name: "Khajjiar", state: "Himachal Pradesh", aliases: ["mini switzerland"] },
   amritsar: { lat: 31.6340, lng: 74.8723, name: "Amritsar", state: "Punjab", aliases: ["golden temple amritsar", "wagah border"] },
   chandigarh: { lat: 30.7333, lng: 76.7794, name: "Chandigarh", state: "Chandigarh" },
   katra: { lat: 32.9915, lng: 74.9318, name: "Katra", state: "Jammu & Kashmir", aliases: ["vaishno devi", "jammu"] },
@@ -460,22 +470,70 @@ export function lookupCityCoordinates(rawText: string): GeoPoint | null {
 }
 
 /**
+ * Multi-format arrow & transition regex for travel routes
+ * Handles: ➔, →, ➤, ➜, ->, -->, and "to"
+ */
+export const MULTI_ARROW_REGEX = /[➔→➤➜\u2794\u2192\u27A4]|--?>|->|\s+to\s+/gi;
+
+/**
  * Resolves coordinates for a day:
  * 1. Checks local verified registry (0 ms instant response)
  * 2. If not found locally, queries live /api/geocode (OpenStreetMap Global Database)
  * Never misses ANY city, town, or tourist spot in the world!
  */
-export async function resolveCityForDay(day: {
-  city?: string;
-  title?: string;
-  route?: string;
-}): Promise<GeoPoint | null> {
+export async function resolveCityForDay(
+  day: {
+    city?: string;
+    title?: string;
+    route?: string;
+  },
+  prevStop?: { geo: GeoPoint } | null
+): Promise<GeoPoint | null> {
   const explicitCity = (day.city || "").trim();
 
   // 1. If explicit city provided, resolve that first
   if (explicitCity) {
+    // 1a. If explicitCity contains arrows or "to" (e.g. "Shimla to Delhi", "Kullu to Delhi")
+    const arrowParts = explicitCity.split(MULTI_ARROW_REGEX).map((s) => s.trim()).filter(Boolean);
+    if (arrowParts.length > 1) {
+      const destPart = arrowParts[arrowParts.length - 1];
+      const destMatch = lookupCityCoordinates(destPart);
+      if (destMatch) return destMatch;
+    }
+
+    // 1b. If explicitCity contains & or / or , or 'and' (e.g. "Kufri & Shimla", "Solang & Sissu", "Chopta / Ukhimath")
+    const slashParts = explicitCity.split(/[&/+,]|(?:\s+and\s+)/i).map((s) => s.trim()).filter(Boolean);
+    if (slashParts.length > 1) {
+      if (prevStop) {
+        for (const p of slashParts) {
+          const g = lookupCityCoordinates(p);
+          if (g && g.name.toLowerCase() !== prevStop.geo.name.toLowerCase()) {
+            return g;
+          }
+        }
+      }
+      for (const p of slashParts) {
+        const g = lookupCityCoordinates(p);
+        if (g) return g;
+      }
+    }
+
+    // 1c. Direct local match
     const local = lookupCityCoordinates(explicitCity);
-    if (local) return local;
+    if (local) {
+      // If direct match is same as prevStop, check if title/route mentions an excursion (e.g. Kufri, Jakhu)
+      if (prevStop && local.name.toLowerCase() === prevStop.geo.name.toLowerCase()) {
+        const titleRoute = `${day.title || ""} ${day.route || ""}`;
+        const excursionParts = titleRoute.split(MULTI_ARROW_REGEX).map((s) => s.trim()).filter(Boolean);
+        for (const ep of excursionParts) {
+          const eg = lookupCityCoordinates(ep);
+          if (eg && eg.name.toLowerCase() !== prevStop.geo.name.toLowerCase()) {
+            return eg;
+          }
+        }
+      }
+      return local;
+    }
 
     if (typeof window !== "undefined") {
       try {
@@ -503,17 +561,9 @@ export async function resolveCityForDay(day: {
   // When a day has "A → B" or "A to B", the destination of the day is B!
   const textCandidates = [day.route, day.title].filter(Boolean) as string[];
   for (const text of textCandidates) {
-    // If text contains arrows, bullets, or separators, check the destination part first
-    const arrowParts = text.split(/[→➤\->•|/]+/);
+    const arrowParts = text.split(MULTI_ARROW_REGEX).map((s) => s.trim()).filter(Boolean);
     if (arrowParts.length > 1) {
-      const destPart = arrowParts[arrowParts.length - 1].trim();
-      const destMatch = lookupCityCoordinates(destPart);
-      if (destMatch) return destMatch;
-    }
-
-    const toParts = text.split(/\s+to\s+/i);
-    if (toParts.length > 1) {
-      const destPart = toParts[toParts.length - 1].trim();
+      const destPart = arrowParts[arrowParts.length - 1];
       const destMatch = lookupCityCoordinates(destPart);
       if (destMatch) return destMatch;
     }
@@ -636,50 +686,31 @@ export async function buildDynamicRouteFromItinerary(
   for (let idx = 0; idx < itinerary.length; idx++) {
     const day = itinerary[idx];
     const dayNum = day.dayNumber ?? day.day ?? idx + 1;
-    const explicitCity = (day.city || "").trim();
-
     const prevStop = detectedStops[detectedStops.length - 1];
-    let geo: GeoPoint | null = null;
-    if (explicitCity) {
-      const explicitGeo = await resolveCityForDay({ city: explicitCity });
-      if (prevStop && explicitGeo && prevStop.geo.name.toLowerCase() === explicitGeo.name.toLowerCase()) {
-        const excursionGeo = await resolveCityForDay({ title: day.title, route: day.route });
-        if (excursionGeo && excursionGeo.name.toLowerCase() !== prevStop.geo.name.toLowerCase()) {
-          geo = excursionGeo;
-        } else {
-          geo = explicitGeo;
-        }
-      } else {
-        geo = explicitGeo;
-      }
-    }
-    if (!geo) {
-      geo = await resolveCityForDay(day);
-    }
+
+    const geo = await resolveCityForDay(day, prevStop);
 
     if (geo) {
       detectedStops.push({ dayNumber: dayNum, geo, dayData: day });
     } else if (detectedStops.length > 0) {
       // Repeat previous stop if this day was just local sightseeing in the same place
-      const prevStop = detectedStops[detectedStops.length - 1];
-      detectedStops.push({ dayNumber: dayNum, geo: prevStop.geo, dayData: day });
+      const prev = detectedStops[detectedStops.length - 1];
+      detectedStops.push({ dayNumber: dayNum, geo: prev.geo, dayData: day });
     }
   }
 
   if (detectedStops.length === 0) return null;
 
-  // Check if Day 1 has an explicit origin city distinct from Day 1 stop
-  // e.g. "Haridwar to Barkot" or "Delhi → Khatu Shyam Ji"
+  // 1. Day 1 Origin Check (Departure Point)
+  // Check if Day 1 or Package Title has an explicit origin city distinct from Day 1 stop
+  // e.g. "Delhi to Shimla via Murthal & Pinjore" or "Delhi ➔ Murthal ➔ Shimla"
   const firstDay = itinerary[0];
   if (firstDay && detectedStops.length > 0) {
-    const firstText = `${firstDay.route || ""} ${firstDay.title || ""}`;
-    const arrowParts = firstText.split(/[→➤\->]+/);
+    const firstText = `${firstDay.route || ""} ${firstDay.title || ""} ${packageTitle || ""}`;
+    const arrowParts = firstText.split(MULTI_ARROW_REGEX).map((s) => s.trim()).filter(Boolean);
     let originCandidate = "";
     if (arrowParts.length > 1) {
-      originCandidate = arrowParts[0].trim();
-    } else {
-      const toParts = firstText.split(/\s+to\s+/i);
-      if (toParts.length > 1) originCandidate = toParts[0].trim();
+      originCandidate = arrowParts[0];
     }
 
     if (originCandidate) {
@@ -695,6 +726,33 @@ export async function buildDynamicRouteFromItinerary(
           dayData: {
             ...firstDay,
             title: `Departure from ${originGeo.name}`,
+          },
+        });
+      }
+    }
+  }
+
+  // 2. Last Day Return Check (Tour Concludes / Return Drive)
+  // Check if the last day returns to the origin or an airport / hub city distinct from the current stop
+  // e.g. "Shimla to Delhi" or "Return Drive to Delhi" or "Drop at Delhi Airport"
+  const lastDay = itinerary[itinerary.length - 1];
+  if (lastDay && detectedStops.length > 1) {
+    const lastText = `${lastDay.route || ""} ${lastDay.title || ""} ${lastDay.city || ""}`;
+    const arrowParts = lastText.split(MULTI_ARROW_REGEX).map((s) => s.trim()).filter(Boolean);
+    if (arrowParts.length > 1) {
+      const returnCandidate = arrowParts[arrowParts.length - 1];
+      const returnGeo = lookupCityCoordinates(returnCandidate);
+      const lastDetected = detectedStops[detectedStops.length - 1];
+      if (
+        returnGeo &&
+        returnGeo.name.toLowerCase() !== lastDetected.geo.name.toLowerCase()
+      ) {
+        detectedStops.push({
+          dayNumber: lastDay.dayNumber ?? itinerary.length,
+          geo: returnGeo,
+          dayData: {
+            ...lastDay,
+            title: `Return to ${returnGeo.name} (Tour Concludes)`,
           },
         });
       }

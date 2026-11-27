@@ -305,7 +305,12 @@ export function Navbar() {
                                         <li key={dest.name}>
                                           <Link 
                                             href={destUrl}
-                                            onClick={() => setActiveDropdown(null)}
+                                            onClick={() => {
+                                              setActiveDropdown(null);
+                                              if (typeof window !== 'undefined') {
+                                                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                                              }
+                                            }}
                                             className="block px-3 py-[7px] text-[13.5px] text-slate-800 dark:text-gray-200 rounded-lg cursor-pointer hover:bg-amber-50 hover:text-[var(--theme-primary)] dark:hover:bg-gray-800/80 dark:hover:text-amber-400 transition-colors truncate leading-snug font-normal"
                                           >
                                             {dest.name}
@@ -325,7 +330,12 @@ export function Navbar() {
                                         <li key={dest.name}>
                                           <Link 
                                             href={destUrl}
-                                            onClick={() => setActiveDropdown(null)}
+                                            onClick={() => {
+                                              setActiveDropdown(null);
+                                              if (typeof window !== 'undefined') {
+                                                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                                              }
+                                            }}
                                             className="block px-3 py-[7px] text-[13.5px] text-slate-800 dark:text-gray-200 rounded-lg cursor-pointer hover:bg-amber-50 hover:text-[var(--theme-primary)] dark:hover:bg-gray-800/80 dark:hover:text-amber-400 transition-colors truncate leading-snug font-normal"
                                           >
                                             {dest.name}
@@ -465,7 +475,12 @@ export function Navbar() {
                                   <Link 
                                     key={dest.name} 
                                     href={destUrl}
-                                    onClick={() => setIsOpen(false)}
+                                    onClick={() => {
+                                      setIsOpen(false);
+                                      if (typeof window !== 'undefined') {
+                                        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                                      }
+                                    }}
                                     className="block px-2 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-[var(--theme-primary)] rounded-lg transition-colors truncate"
                                   >
                                     {dest.name}
