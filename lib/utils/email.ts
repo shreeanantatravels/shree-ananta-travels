@@ -82,7 +82,7 @@ export const sendLeadNotificationEmail = async (lead: any) => {
       await resend.emails.send({
         from: 'Shree Ananta Travels <onboarding@resend.dev>',
         to: 'shreeanantatravels.admin@gmail.com',
-        reply_to: lead.email || undefined,
+        replyTo: lead.email || undefined,
         subject: `🚨 New Lead: ${lead.name || 'Traveler'} - ${lead.toLocation || lead.packageName || 'Package'} (${lead.phone || ''})`,
         text: `New Lead Received:\nName: ${lead.name}\nPhone: ${lead.phone}\nDestination: ${lead.toLocation || lead.packageName}\nBudget: ${lead.budgetRupees || 'N/A'}\nMessage: ${lead.specialRequests || 'N/A'}`
       });

@@ -92,6 +92,15 @@ export interface SiteConfig {
     active: boolean;
     trending: boolean;
     image: string;
+    showInNavbar?: boolean;
+    tagline?: string;
+    description?: string;
+    attractions?: {
+      title: string;
+      tag?: string;
+      image: string;
+      description: string;
+    }[];
   }[];
 }
 

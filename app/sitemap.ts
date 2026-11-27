@@ -145,21 +145,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 2. Fetch active destinations
     const siteConfig = await SiteConfig.findOne({ _singleton: true }, 'destinations').lean();
     if (siteConfig && Array.isArray(siteConfig.destinations)) {
-      destinationRoutes = siteConfig.destinations
+      const destList: MetadataRoute.Sitemap = [];
+      siteConfig.destinations
         .filter((dest: any) => dest.active !== false && dest.name)
-        .map((dest: any) => {
+        .forEach((dest: any) => {
           const isKailash = (dest.name || '').toLowerCase().includes('kailash');
-          if (isKailash) return null;
+          if (isKailash) return;
           const slug = toDestinationSlug(dest.name);
           const prefix = dest.category === 'international' ? 'international' : 'domestic';
-          return {
+          
+          // Add primary category URL
+          destList.push({
             url: `${baseUrl}/${prefix}/${slug}`,
             lastModified: now,
             changeFrequency: 'weekly' as const,
-            priority: 0.7,
-          };
-        })
-        .filter(Boolean) as MetadataRoute.Sitemap;
+            priority: 0.8,
+          });
+
+          // Add clean destination URL for ad landing and search
+          destList.push({
+            url: `${baseUrl}/destinations/${slug}`,
+            lastModified: now,
+            changeFrequency: 'weekly' as const,
+            priority: 0.8,
+          });
+        });
+      destinationRoutes = destList;
     }
 
     // 3. Fetch published blogs

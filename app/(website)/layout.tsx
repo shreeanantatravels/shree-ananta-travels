@@ -9,6 +9,8 @@ import SiteConfig from "@/lib/db/models/SiteConfig";
 import AdminUser from "@/lib/db/models/AdminUser";
 import { getDisplayPhone, getWhatsAppUrl, DEFAULT_CONTACT_PHONE } from "@/lib/utils/contactConfig";
 
+export const dynamic = 'force-dynamic';
+
 function getSiteGraphSchema(phone: string) {
   const displayPhone = getDisplayPhone(phone);
   const waUrl = getWhatsAppUrl(phone);

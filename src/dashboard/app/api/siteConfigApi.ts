@@ -2,6 +2,13 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 
+export interface DestinationAttraction {
+  title: string;
+  tag?: string;
+  image: string;
+  description: string;
+}
+
 export interface DestinationData {
   name: string;
   category: 'domestic' | 'international';
@@ -9,6 +16,9 @@ export interface DestinationData {
   trending: boolean;
   image: string;
   showInNavbar?: boolean;
+  tagline?: string;
+  description?: string;
+  attractions?: DestinationAttraction[];
 }
 
 export interface CustomNavLink {

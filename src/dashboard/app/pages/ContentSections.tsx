@@ -1,12 +1,12 @@
 "use client";
-import { Plus, Save, Trash2, Upload, Globe2, Home, MapPin, Loader2, Award, ShieldCheck, BarChart3, BookOpen, Info, Check, Sparkles } from 'lucide-react';
+import { Plus, Save, Trash2, Upload, Globe2, Home, MapPin, Loader2, Award, ShieldCheck, BarChart3, BookOpen, Info, Check, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { useGetContentSectionsQuery, useCreateContentSectionMutation, useUpdateContentSectionMutation, useDeleteContentSectionMutation } from '../api/contentSectionApi';
 import type { ContentSectionData } from '../api/contentSectionApi';
 import { useGetSiteConfigQuery, useUpdateSiteConfigMutation } from '../api/siteConfigApi';
-import type { DestinationData } from '../api/siteConfigApi';
+import type { DestinationData, DestinationAttraction } from '../api/siteConfigApi';
 import { toast } from 'sonner';
 
 const tabs = ['Destinations', 'FAQ'];
@@ -295,6 +295,137 @@ function DestinationsTab() {
   const [addingTo, setAddingTo]         = useState<DestCategory | null>(null);
   const [newName, setNewName]           = useState('');
   const [activeLoadingKey, setActiveLoadingKey] = useState<string | null>(null);
+  const [expandedDestIdx, setExpandedDestIdx]   = useState<number | null>(null);
+
+  // Handlers for Landing Page 6 Cards (Attractions)
+  const handleUpdateAttractionField = (destIdx: number, attrIdx: number, field: keyof DestinationAttraction, value: string) => {
+    setDestinations(prev => {
+      return prev.map((d, i) => {
+        if (i !== destIdx) return d;
+        const currentAttrs = [...(d.attractions || [])];
+        if (!currentAttrs[attrIdx]) {
+          currentAttrs[attrIdx] = { title: '', tag: '', image: '', description: '' };
+        }
+        currentAttrs[attrIdx] = {
+          ...currentAttrs[attrIdx],
+          [field]: value,
+        };
+        return { ...d, attractions: currentAttrs };
+      });
+    });
+  };
+
+  const handleAddAttraction = (destIdx: number) => {
+    const target = destinations[destIdx];
+    if (!target) return;
+    const currentAttrs = target.attractions || [];
+    if (currentAttrs.length >= 6) {
+      toast.info('Maximum 6 cards allowed per destination.');
+      return;
+    }
+    const newAttr: DestinationAttraction = {
+      title: '',
+      tag: target.name,
+      image: '',
+      description: '',
+    };
+    const updated = destinations.map((d, i) => i === destIdx ? { ...d, attractions: [...currentAttrs, newAttr] } : d);
+    setDestinations(updated);
+  };
+
+  const handleRemoveAttraction = (destIdx: number, attrIdx: number) => {
+    const target = destinations[destIdx];
+    if (!target) return;
+    const currentAttrs = target.attractions || [];
+    const updatedAttrs = currentAttrs.filter((_, i) => i !== attrIdx);
+    const updated = destinations.map((d, i) => i === destIdx ? { ...d, attractions: updatedAttrs } : d);
+    setDestinations(updated);
+  };
+
+  const handleSaveAttractions = async (destIdx: number) => {
+    const target = destinations[destIdx];
+    if (!target) return;
+    await saveDestinationsDirectly(
+      destinations,
+      `dest-${destIdx}-attractions`,
+      `${target.name} 6 experience cards saved successfully!`
+    );
+  };
+
+  const handleAutofillAttractions = async (destIdx: number, destName: string) => {
+    setActiveLoadingKey(`dest-${destIdx}-autofill`);
+    try {
+      const res = await fetch(`/api/packages?limit=100`);
+      const json = await res.json();
+      const pkgs = json.data || json.packages || (Array.isArray(json) ? json : []);
+
+      const targetTerm = destName.toLowerCase();
+      const matchedPkgs = pkgs.filter((p: any) => {
+        const loc = (p.location || '').toLowerCase();
+        const title = (p.title || '').toLowerCase();
+        return loc.includes(targetTerm) || title.includes(targetTerm);
+      });
+
+      if (matchedPkgs.length === 0) {
+        toast.info(`No tour packages found matching "${destName}" to extract cards.`);
+        return;
+      }
+
+      const extracted: DestinationAttraction[] = [];
+      const seenTitles = new Set<string>();
+
+      for (const pkg of matchedPkgs) {
+        if (!pkg.itinerary || !Array.isArray(pkg.itinerary)) continue;
+        const pkgImages = [pkg.imageUrl2, pkg.imageUrl3, pkg.imageUrl4, pkg.imageUrl1].filter(Boolean);
+
+        for (let i = 0; i < pkg.itinerary.length; i++) {
+          const day = pkg.itinerary[i];
+          if (!day) continue;
+          const cleanTitle = (day.title || day.city || '').replace(/^day\s*\d+\s*[:|–-]\s*/i, '').trim();
+          if (!cleanTitle || seenTitles.has(cleanTitle.toLowerCase())) continue;
+          seenTitles.add(cleanTitle.toLowerCase());
+
+          let cleanDesc = '';
+          if (day.description) {
+            const lines = day.description
+              .split(/\r?\n/)
+              .map((l: string) => l.replace(/^[•\-\*]\s*/, '').trim())
+              .filter((l: string) => l.length > 10 && !/^(🍽|🏨|🌅|breakfast|dinner|overnight|distance:)/i.test(l));
+            cleanDesc = lines.slice(0, 2).join('. ');
+            if (cleanDesc && !cleanDesc.endsWith('.')) cleanDesc += '.';
+          }
+
+          const img = (pkgImages.length > 0 ? pkgImages[extracted.length % pkgImages.length] : null) || pkg.imageUrl1 || '';
+
+          extracted.push({
+            title: cleanTitle,
+            tag: day.city || destName,
+            image: img,
+            description: cleanDesc || `Experience curated sightseeing and scenic viewpoints in ${destName}.`,
+          });
+
+          if (extracted.length >= 6) break;
+        }
+        if (extracted.length >= 6) break;
+      }
+
+      if (extracted.length === 0) {
+        toast.info(`No itinerary days found in packages for "${destName}".`);
+        return;
+      }
+
+      const updated = destinations.map((d, i) => i === destIdx ? { ...d, attractions: extracted } : d);
+      await saveDestinationsDirectly(
+        updated,
+        `dest-${destIdx}-autofill`,
+        `Extracted & saved ${extracted.length} cards from itineraries for ${destName}!`
+      );
+    } catch (err) {
+      toast.error('Failed to extract itinerary cards');
+    } finally {
+      setActiveLoadingKey(null);
+    }
+  };
 
   // Load from API
   useEffect(() => {
@@ -618,6 +749,234 @@ function DestinationsTab() {
                       )}
                     </div>
                     <p className="text-[10px] text-orange-400 mt-1 ml-1">This image will appear in the "Top Highlights" carousel on your website homepage</p>
+                  </div>
+                )}
+
+                {/* Landing Page Experience Cards (Up to 6) Toggle Bar */}
+                <div className="px-4 py-2 bg-gray-50/70 border-t border-gray-100 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedDestIdx(expandedDestIdx === dest._idx ? null : dest._idx)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Landing Page 6 Cards ({dest.attractions?.length || 0}/6)</span>
+                    {expandedDestIdx === dest._idx ? (
+                      <ChevronUp className="w-3.5 h-3.5 ml-0.5 text-gray-500" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5 ml-0.5 text-gray-500" />
+                    )}
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-gray-400">
+                      {dest.attractions && dest.attractions.length > 0
+                        ? `${dest.attractions.length} custom cards active`
+                        : 'Auto-extracts from tour packages'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedDestIdx(expandedDestIdx === dest._idx ? null : dest._idx)}
+                      className="text-[11px] font-medium text-blue-600 hover:underline cursor-pointer"
+                    >
+                      {expandedDestIdx === dest._idx ? 'Close' : 'Manage Cards'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Expanded 6 Experience Cards Editor */}
+                {expandedDestIdx === dest._idx && (
+                  <div className="px-4 py-4 bg-slate-50/80 border-t border-gray-200 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-gray-200">
+                      <div>
+                        <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
+                          <span>✨ 6 Experience Cards for {dest.name}</span>
+                          <span className="text-gray-400 font-normal">({(dest.attractions || []).length}/6)</span>
+                        </h4>
+                        <p className="text-[11px] text-gray-500 mt-0.5">
+                          Displayed under "Key Sights &amp; Experiences" on the destination landing page. Each card includes a photo, location tag, title, and description paragraph.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleAutofillAttractions(dest._idx, dest.name)}
+                          disabled={activeLoadingKey !== null}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-white hover:bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                          title="Auto-extract itinerary days from your packages"
+                        >
+                          {activeLoadingKey === `dest-${dest._idx}-autofill` ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                          )}
+                          <span>Auto-fill from Packages</span>
+                        </button>
+
+                        {(!dest.attractions || dest.attractions.length < 6) && (
+                          <button
+                            type="button"
+                            onClick={() => handleAddAttraction(dest._idx)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add Card</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Cards list */}
+                    {(!dest.attractions || dest.attractions.length === 0) ? (
+                      <div className="text-center py-6 bg-white rounded-lg border border-dashed border-gray-300 space-y-2">
+                        <p className="text-xs text-gray-500">
+                          No custom cards added yet. The website is currently displaying real itinerary highlights extracted automatically from your tour packages.
+                        </p>
+                        <div className="flex items-center justify-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleAutofillAttractions(dest._idx, dest.name)}
+                            disabled={activeLoadingKey !== null}
+                            className="px-3 py-1.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors cursor-pointer"
+                          >
+                            ✨ Auto-fill from Tour Packages
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAddAttraction(dest._idx)}
+                            className="px-3 py-1.5 rounded bg-white text-gray-700 border border-gray-300 text-xs font-semibold hover:bg-gray-50 transition-colors cursor-pointer"
+                          >
+                            + Create Blank Card
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {dest.attractions.map((attr, aIdx) => (
+                          <div
+                            key={aIdx}
+                            className="bg-white p-3.5 rounded-lg border border-gray-200 shadow-xs space-y-3"
+                          >
+                            <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                              <span className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                                Card #{aIdx + 1}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveAttraction(dest._idx, aIdx)}
+                                className="text-gray-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition-colors cursor-pointer"
+                                title="Remove Card"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                              {/* Left: Image URL & Preview */}
+                              <div className="md:col-span-4 space-y-1.5">
+                                <label className="block text-[10px] font-bold text-gray-500 uppercase">
+                                  Image URL
+                                </label>
+                                <Input
+                                  type="text"
+                                  value={attr.image || ''}
+                                  onChange={e => handleUpdateAttractionField(dest._idx, aIdx, 'image', e.target.value)}
+                                  placeholder="https://images.unsplash.com/..."
+                                  className="w-full text-xs py-1 px-2 border-gray-200 rounded"
+                                />
+                                <div className="aspect-[16/10] w-full rounded bg-gray-100 overflow-hidden border border-gray-200 relative flex items-center justify-center">
+                                  {attr.image ? (
+                                    <img
+                                      src={attr.image}
+                                      alt={attr.title || 'Preview'}
+                                      className="w-full h-full object-cover"
+                                      onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                    />
+                                  ) : (
+                                    <span className="text-[10px] text-gray-400">Paste image URL above</span>
+                                  )}
+                                  {attr.tag && (
+                                    <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] font-bold">
+                                      📍 {attr.tag}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Right: Title, Tag, and Description */}
+                              <div className="md:col-span-8 space-y-2.5">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  <div>
+                                    <label className="block text-[10px] font-bold text-gray-500 uppercase">
+                                      Card Title *
+                                    </label>
+                                    <Input
+                                      type="text"
+                                      value={attr.title || ''}
+                                      onChange={e => handleUpdateAttractionField(dest._idx, aIdx, 'title', e.target.value)}
+                                      placeholder="e.g. Arrival in Kathmandu & Kailash Orientation"
+                                      className="w-full text-xs py-1 px-2 border-gray-200 rounded font-semibold text-gray-800"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block text-[10px] font-bold text-gray-500 uppercase">
+                                      Location Tag / Badge (Optional)
+                                    </label>
+                                    <Input
+                                      type="text"
+                                      value={attr.tag || ''}
+                                      onChange={e => handleUpdateAttractionField(dest._idx, aIdx, 'tag', e.target.value)}
+                                      placeholder="e.g. Kathmandu, Pokhara, etc."
+                                      className="w-full text-xs py-1 px-2 border-gray-200 rounded"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="block text-[10px] font-bold text-gray-500 uppercase">
+                                    Description Paragraph (Appears under title) *
+                                  </label>
+                                  <Textarea
+                                    rows={3}
+                                    value={attr.description || ''}
+                                    onChange={e => handleUpdateAttractionField(dest._idx, aIdx, 'description', e.target.value)}
+                                    placeholder="Enter the 1-2 sentence description explaining the sightseeing experience..."
+                                    className="w-full text-xs py-1.5 px-2 border-gray-200 rounded resize-none text-gray-700"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Footer save button */}
+                    {dest.attractions && dest.attractions.length > 0 && (
+                      <div className="flex items-center justify-between pt-2">
+                        <p className="text-[11px] text-gray-500">
+                          Showing on <code>/{dest.category}/{dest.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}</code>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => handleSaveAttractions(dest._idx)}
+                          disabled={activeLoadingKey === `dest-${dest._idx}-attractions`}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                        >
+                          {activeLoadingKey === `dest-${dest._idx}-attractions` ? (
+                            <>
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              <span>Saving...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Save className="w-3.5 h-3.5" />
+                              <span>Save 6 Cards</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

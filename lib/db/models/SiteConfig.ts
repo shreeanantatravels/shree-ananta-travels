@@ -1,6 +1,13 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
 
 
+export interface IDestinationAttraction {
+  title: string;
+  tag?: string;
+  image: string;
+  description: string;
+}
+
 export interface IDestinationData {
   name: string;
   category: 'domestic' | 'international';
@@ -8,6 +15,9 @@ export interface IDestinationData {
   trending: boolean;
   image: string;
   showInNavbar?: boolean;
+  tagline?: string;
+  description?: string;
+  attractions?: IDestinationAttraction[];
 }
 
 export interface ISiteConfig extends Document {
@@ -101,6 +111,16 @@ const SiteConfigSchema = new Schema<ISiteConfig>(
           trending: { type: Boolean, default: false },
           image: { type: String, default: '' },
           showInNavbar: { type: Boolean, default: false },
+          tagline: { type: String, default: '' },
+          description: { type: String, default: '' },
+          attractions: [
+            {
+              title: { type: String, default: '' },
+              tag: { type: String, default: '' },
+              image: { type: String, default: '' },
+              description: { type: String, default: '' },
+            }
+          ],
         },
       ],
       default: [],
