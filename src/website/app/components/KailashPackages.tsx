@@ -82,6 +82,7 @@ export function KailashPackages() {
               Sacred &amp; hassle-free yatra to Holy Mount Kailash &amp; Mansarovar Lake
             </p>
           </div>
+          
           <Link
             href="/kailash-mansarovar"
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold hover:opacity-80 transition-opacity"
