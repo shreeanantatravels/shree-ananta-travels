@@ -182,7 +182,9 @@ export const VERIFIED_DESTINATIONS: Record<string, GeoPoint> = {
   lhasa: { lat: 29.6500, lng: 91.1000, name: "Lhasa", country: "Tibet", aliases: ["potala palace"] },
   gyantse: { lat: 28.9167, lng: 89.6000, name: "Gyantse", country: "Tibet" },
   kathmandu: { lat: 27.7172, lng: 85.3240, name: "Kathmandu", country: "Nepal", aliases: ["pashupatinath"] },
-  pokhara: { lat: 28.2096, lng: 83.9856, name: "Pokhara", country: "Nepal", aliases: ["fewa lake"] },
+  pokhara: { lat: 28.2096, lng: 83.9856, name: "Pokhara", country: "Nepal", aliases: ["fewa lake", "phewa lake"] },
+  jomsom: { lat: 28.7844, lng: 83.7317, name: "Jomsom (Mustang Gateway)", country: "Nepal", aliases: ["jomsom", "kali gandaki", "marpha", "mustang"] },
+  muktinath: { lat: 28.8170, lng: 83.8718, name: "Muktinath Temple Dham", country: "Nepal", aliases: ["muktinath", "muktinath temple", "muktidham", "ranipauwa", "chumig gyatsa"] },
 
   // ━━━ TOP INTERNATIONAL: DUBAI & UAE ━━━
   dubai: { lat: 25.2048, lng: 55.2708, name: "Dubai City", country: "UAE" },
