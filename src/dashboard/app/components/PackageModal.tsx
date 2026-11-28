@@ -16,6 +16,7 @@ import { CustomCategoryModal } from './package/CustomCategoryModal';
 import { ImageUploadSlot } from './package/ImageUploadSlot';
 import { PackageTagsSection } from './package/PackageTagsSection';
 import { PackageSeoSection } from './package/PackageSeoSection';
+import { PackagePricingTableSection } from './package/PackagePricingTableSection';
 import { CityAutocompleteInput } from './package/CityAutocompleteInput';
 import { RouteMapLivePreview } from './package/RouteMapLivePreview';
 import { slugifyPackage } from '@/lib/utils/packageSeoHelper';
@@ -84,6 +85,29 @@ export function PackageModal({ isOpen, onClose, initialData }: PackageModalProps
   const [inclusions, setInclusions] = useState<string[]>([]);
   const [exclusions, setExclusions] = useState<string[]>([]);
   const [termsAndConditions, setTermsAndConditions] = useState<string[]>([]);
+
+  // Pricing Table & Accommodation Matrix State
+  const [enablePricingTable, setEnablePricingTable] = useState(false);
+  const [pricingTableTitle, setPricingTableTitle] = useState('TOTAL COST OF PACKAGE');
+  const [pricingTableHeaders, setPricingTableHeaders] = useState<string[]>([
+    'TYPE OF VEHICLES',
+    'TOURIST',
+    'STD Category MAP Basic',
+    'Deluxe Category MAP Basic',
+    'Luxury Category MAP Basic',
+  ]);
+  const [pricingTableRows, setPricingTableRows] = useState<string[][]>([]);
+
+  const [enableHotelTable, setEnableHotelTable] = useState(false);
+  const [hotelTableTitle, setHotelTableTitle] = useState('Accommodation Provided at:');
+  const [hotelTableHeaders, setHotelTableHeaders] = useState<string[]>([
+    'Destination',
+    'Night',
+    'STD Hotel',
+    'Deluxe Hotel',
+    'Luxury Hotel',
+  ]);
+  const [hotelTableRows, setHotelTableRows] = useState<string[][]>([]);
 
   // Tags & SEO
   const [tags, setTags] = useState<string[]>([]);
@@ -322,6 +346,84 @@ export function PackageModal({ isOpen, onClose, initialData }: PackageModalProps
         (initialData.category === 'kailash' || (initialData.itinerary && initialData.itinerary.some((d: any) => !!d.altitude)))
       );
 
+      if (initialData.pricingTable) {
+        setEnablePricingTable(Boolean(initialData.pricingTable.enabled));
+        setPricingTableTitle(initialData.pricingTable.title || 'TOTAL COST OF PACKAGE');
+
+        // Table 1 Headers
+        if (Array.isArray(initialData.pricingTable.headers)) {
+          setPricingTableHeaders(initialData.pricingTable.headers);
+        } else if (typeof initialData.pricingTable.headers === 'object' && initialData.pricingTable.headers !== null) {
+          const h = initialData.pricingTable.headers as any;
+          setPricingTableHeaders([h.vehicleType || '', h.pax || '', h.standard || '', h.deluxe || '', h.luxury || ''].filter(Boolean));
+        } else {
+          setPricingTableHeaders([
+            'TYPE OF VEHICLES',
+            'TOURIST',
+            'STD Category MAP Basic',
+            'Deluxe Category MAP Basic',
+            'Luxury Category MAP Basic',
+          ]);
+        }
+
+        // Table 1 Rows
+        if (Array.isArray(initialData.pricingTable.rows)) {
+          const rowsData = initialData.pricingTable.rows.map((r: any) => {
+            if (Array.isArray(r)) return r.map(c => String(c ?? ''));
+            if (typeof r === 'object' && r !== null) {
+              return [r.vehicleType || '', r.pax || '', r.standardPrice || '', r.deluxePrice || '', r.luxuryPrice || ''];
+            }
+            return [];
+          });
+          setPricingTableRows(rowsData);
+        } else {
+          setPricingTableRows([]);
+        }
+
+        // Table 2 (Accommodation / Hotel Table)
+        setEnableHotelTable(Boolean(initialData.pricingTable.hotelTableEnabled));
+        setHotelTableTitle(initialData.pricingTable.hotelTitle || 'Accommodation Provided at:');
+
+        // Table 2 Headers
+        if (Array.isArray(initialData.pricingTable.hotelHeaders)) {
+          setHotelTableHeaders(initialData.pricingTable.hotelHeaders);
+        } else if (typeof initialData.pricingTable.hotelHeaders === 'object' && initialData.pricingTable.hotelHeaders !== null) {
+          const hh = initialData.pricingTable.hotelHeaders as any;
+          setHotelTableHeaders([hh.destination || '', hh.nights || '', hh.standard || '', hh.deluxe || '', hh.luxury || ''].filter(Boolean));
+        } else {
+          setHotelTableHeaders(['Destination', 'Night', 'STD Hotel', 'Deluxe Hotel', 'Luxury Hotel']);
+        }
+
+        // Table 2 Rows
+        if (Array.isArray(initialData.pricingTable.hotelRows)) {
+          const hRowsData = initialData.pricingTable.hotelRows.map((r: any) => {
+            if (Array.isArray(r)) return r.map(c => String(c ?? ''));
+            if (typeof r === 'object' && r !== null) {
+              return [r.destination || '', r.nights || '', r.standardHotel || '', r.deluxeHotel || '', r.luxuryHotel || ''];
+            }
+            return [];
+          });
+          setHotelTableRows(hRowsData);
+        } else {
+          setHotelTableRows([]);
+        }
+      } else {
+        setEnablePricingTable(false);
+        setPricingTableTitle('TOTAL COST OF PACKAGE');
+        setPricingTableHeaders([
+          'TYPE OF VEHICLES',
+          'TOURIST',
+          'STD Category MAP Basic',
+          'Deluxe Category MAP Basic',
+          'Luxury Category MAP Basic',
+        ]);
+        setPricingTableRows([]);
+        setEnableHotelTable(false);
+        setHotelTableTitle('Accommodation Provided at:');
+        setHotelTableHeaders(['Destination', 'Night', 'STD Hotel', 'Deluxe Hotel', 'Luxury Hotel']);
+        setHotelTableRows([]);
+      }
+
       setItineraryDays(
         (initialData.itinerary || []).map((d: any, i) => ({
           id: d._id || String(i),
@@ -359,6 +461,20 @@ export function PackageModal({ isOpen, onClose, initialData }: PackageModalProps
       setIsBestseller(false); setHasOffer(false); setIsTrending(false);
       setEnableRouteMap(false);
       setEnableAltitude(false);
+      setEnablePricingTable(false);
+      setPricingTableTitle('TOTAL COST OF PACKAGE');
+      setPricingTableHeaders([
+        'TYPE OF VEHICLES',
+        'TOURIST',
+        'STD Category MAP Basic',
+        'Deluxe Category MAP Basic',
+        'Luxury Category MAP Basic',
+      ]);
+      setPricingTableRows([]);
+      setEnableHotelTable(false);
+      setHotelTableTitle('Accommodation Provided at:');
+      setHotelTableHeaders(['Destination', 'Night', 'STD Hotel', 'Deluxe Hotel', 'Luxury Hotel']);
+      setHotelTableRows([]);
       setInclusions([]); setExclusions([]); setTermsAndConditions([]); setSelectedType('');
       setTags([]);
       setSeoTitle(''); setSeoDescription(''); setFocusKeyword(''); setRelatedKeywords([]);
@@ -609,6 +725,19 @@ export function PackageModal({ isOpen, onClose, initialData }: PackageModalProps
       const hasAnyCity = itineraryDays.some(d => Boolean(d.city && d.city.trim()));
       formData.append('enableRouteMap', String(enableRouteMap || hasAnyCity));
       formData.append('enableAltitude', String(hasAnyAltitude));
+      formData.append(
+        'pricingTable',
+        JSON.stringify({
+          enabled: enablePricingTable,
+          title: pricingTableTitle,
+          headers: pricingTableHeaders,
+          rows: pricingTableRows,
+          hotelTableEnabled: enableHotelTable,
+          hotelTitle: hotelTableTitle,
+          hotelHeaders: hotelTableHeaders,
+          hotelRows: hotelTableRows,
+        })
+      );
       formData.append('itinerary', JSON.stringify(itineraryDays.map((d, idx) => ({
         dayNumber: idx + 1,
         title: d.title || `Day ${idx + 1}`,
@@ -1478,6 +1607,26 @@ export function PackageModal({ isOpen, onClose, initialData }: PackageModalProps
                 />
               </div>
             </div>
+
+            {/* Package Rate & Accommodation Tables (Optional) */}
+            <PackagePricingTableSection
+              enabled={enablePricingTable}
+              setEnabled={setEnablePricingTable}
+              title={pricingTableTitle}
+              setTitle={setPricingTableTitle}
+              headers={pricingTableHeaders}
+              setHeaders={setPricingTableHeaders}
+              rows={pricingTableRows}
+              setRows={setPricingTableRows}
+              hotelEnabled={enableHotelTable}
+              setHotelEnabled={setEnableHotelTable}
+              hotelTitle={hotelTableTitle}
+              setHotelTitle={setHotelTableTitle}
+              hotelHeaders={hotelTableHeaders}
+              setHotelHeaders={setHotelTableHeaders}
+              hotelRows={hotelTableRows}
+              setHotelRows={setHotelTableRows}
+            />
 
             {/* 4. Package Tags */}
             <PackageTagsSection tags={tags} setTags={setTags} />

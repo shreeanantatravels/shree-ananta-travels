@@ -25,6 +25,17 @@ export interface IPackageSEO {
   relatedKeywords?: string[];
 }
 
+export interface IPackagePricingTable {
+  enabled: boolean;
+  title?: string;
+  headers?: any;
+  rows?: any;
+  hotelTableEnabled?: boolean;
+  hotelTitle?: string;
+  hotelHeaders?: any;
+  hotelRows?: any;
+}
+
 export interface IPackage extends Document {
   title: string;
   slug: string;
@@ -44,6 +55,7 @@ export interface IPackage extends Document {
   hasOffer: boolean;
   badges: string[];
   tags: string[];
+  destinations?: string[];
   route?: string;
   departure?: string;
   tourStyle?: string;
@@ -61,6 +73,7 @@ export interface IPackage extends Document {
   redirectFromSlugs: string[];
   enableRouteMap?: boolean;
   enableAltitude?: boolean;
+  pricingTable?: IPackagePricingTable;
   inclusions: string[];
   exclusions: string[];
   termsAndConditions: string[];
@@ -169,6 +182,11 @@ const PackageSchema = new Schema<IPackage>(
       type: [String],
       default: [],
     },
+    destinations: {
+      type: [String],
+      default: [],
+      index: true,
+    },
     seo: {
       title: { type: String, trim: true, default: '' },
       description: { type: String, trim: true, default: '' },
@@ -260,6 +278,10 @@ const PackageSchema = new Schema<IPackage>(
     enableAltitude: {
       type: Boolean,
       default: false,
+    },
+    pricingTable: {
+      type: Schema.Types.Mixed,
+      default: null,
     },
     itinerary: {
       type: [ItineraryDaySchema],

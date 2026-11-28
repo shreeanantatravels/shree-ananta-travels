@@ -23,6 +23,9 @@ import {
   Bed,
   Utensils,
   Bus,
+  Car,
+  Hotel,
+  Table,
   Maximize2,
   X,
   PhoneCall,
@@ -108,6 +111,7 @@ export function formatPackageData(pkg: any) {
     travelEssentials: Array.isArray(pkg.travelEssentials) ? pkg.travelEssentials : [],
     travelEssentialsTitle: pkg.travelEssentialsTitle || "",
     travelEssentialsSubtitle: pkg.travelEssentialsSubtitle || "",
+    pricingTable: pkg.pricingTable || null,
   };
 }
 
@@ -955,6 +959,11 @@ export default function PackageDetail({ initialPackage }: { initialPackage?: any
               <a href="#inclusions" className="px-3 py-1.5 rounded-lg hover:text-[var(--theme-primary)] hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors">
                 Inclusions & Exclusions
               </a>
+              {packageData.pricingTable?.enabled && (
+                <a href="#pricing-matrix" className="px-3 py-1.5 rounded-lg text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors">
+                  Rate Matrix & Hotels
+                </a>
+              )}
               {packageData.termsAndConditions?.length > 0 && (
                 <a href="#terms" className="px-3 py-1.5 rounded-lg hover:text-[var(--theme-primary)] hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors">
                   Terms & Conditions
@@ -1169,19 +1178,27 @@ export default function PackageDetail({ initialPackage }: { initialPackage?: any
                                     </span>
                                   </span>
                                 )}
-                                {item.stay && (
+                                {item.stay &&
+                                  !/^(no stay|none|n\/a|-|departure|tour conclude|on board|overnight journey|overnight return|check-?out|volvo)/i.test(
+                                    item.stay.trim()
+                                  ) && (
                                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-900/40 font-medium">
                                     <Bed className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
                                     <span>
-                                      <strong className="font-semibold text-emerald-900 dark:text-emerald-200">Stay:</strong> {item.stay}
+                                      <strong className="font-semibold text-emerald-900 dark:text-emerald-200">Stay:</strong>{" "}
+                                      {item.stay.replace(/^(stay\s*:?\s*|🏨\s*)/i, "").trim()}
                                     </span>
                                   </span>
                                 )}
-                                {item.meals && (
+                                {item.meals &&
+                                  !/^(no meal|none|n\/a|-)/i.test(
+                                    item.meals.replace(/^🍽️\s*(meal(s)?:\s*)?/i, "").trim()
+                                  ) && (
                                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-900/40 font-medium">
                                     <Utensils className="w-3.5 h-3.5 text-purple-500 flex-shrink-0" />
                                     <span>
-                                      <strong className="font-semibold text-purple-900 dark:text-purple-200">Meals:</strong> {item.meals}
+                                      <strong className="font-semibold text-purple-900 dark:text-purple-200">Meals:</strong>{" "}
+                                      {item.meals.replace(/^(meals?\s*:?\s*|🍽️\s*)/i, "").trim()}
                                     </span>
                                   </span>
                                 )}
@@ -1438,6 +1455,194 @@ export default function PackageDetail({ initialPackage }: { initialPackage?: any
                 </div>
               </div>
             </section>
+
+            {/* ━━━ Section I: Custom Rate & Package Table (Optional Dynamic Matrix - Below Itinerary & Inclusions) ━━━ */}
+            {packageData.pricingTable?.enabled && (() => {
+              const pt = packageData.pricingTable;
+              // Extract Table 1 headers
+              let headers: string[] = [];
+              if (Array.isArray(pt.headers)) {
+                headers = pt.headers;
+              } else if (typeof pt.headers === 'object' && pt.headers !== null) {
+                headers = [pt.headers.vehicleType, pt.headers.pax, pt.headers.standard, pt.headers.deluxe, pt.headers.luxury].filter(Boolean);
+              }
+
+              // Extract Table 1 rows
+              let rows: string[][] = [];
+              if (Array.isArray(pt.rows)) {
+                rows = pt.rows.map((r: any) => {
+                  if (Array.isArray(r)) return r.map((c: any) => String(c ?? ''));
+                  if (typeof r === 'object' && r !== null) {
+                    return [r.vehicleType || '', r.pax || '', r.standardPrice || '', r.deluxePrice || '', r.luxuryPrice || ''];
+                  }
+                  return [];
+                });
+              }
+
+              // Extract Table 2 (Accommodation / Hotels) headers
+              let hotelHeaders: string[] = [];
+              if (Array.isArray(pt.hotelHeaders)) {
+                hotelHeaders = pt.hotelHeaders;
+              } else if (typeof pt.hotelHeaders === 'object' && pt.hotelHeaders !== null) {
+                const hh = pt.hotelHeaders as any;
+                hotelHeaders = [hh.destination || '', hh.nights || '', hh.standard || '', hh.deluxe || '', hh.luxury || ''].filter(Boolean);
+              }
+
+              // Extract Table 2 rows
+              let hotelRows: string[][] = [];
+              if (Array.isArray(pt.hotelRows)) {
+                hotelRows = pt.hotelRows.map((r: any) => {
+                  if (Array.isArray(r)) return r.map((c: any) => String(c ?? ''));
+                  if (typeof r === 'object' && r !== null) {
+                    return [r.destination || '', r.nights || '', r.standardHotel || '', r.deluxeHotel || '', r.luxuryHotel || ''];
+                  }
+                  return [];
+                });
+              }
+
+              const hasTable1 = headers.length > 0 && rows.length > 0;
+              const hasTable2 = Boolean(pt.hotelTableEnabled) && hotelHeaders.length > 0 && hotelRows.length > 0;
+
+              if (!hasTable1 && !hasTable2) return null;
+
+              return (
+                <section
+                  id="pricing-matrix"
+                  className="scroll-mt-20 bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-gray-800 shadow-md space-y-6"
+                >
+                  {/* Table 1: Package Rate Matrix */}
+                  {hasTable1 && (
+                    <div className="space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-gray-800 pb-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-xs">
+                            <Table className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <h2 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white flex items-center gap-2">
+                              {pt.title || "TOTAL COST OF PACKAGE"}
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-800/60">
+                                Rate Chart
+                              </span>
+                            </h2>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                              Package pricing & details as specified below
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => setShowQuoteModal(true)}
+                          className="self-start sm:self-center px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm transition-all hover:opacity-95 cursor-pointer bg-indigo-600 hover:bg-indigo-700"
+                        >
+                          Book This Rate
+                        </button>
+                      </div>
+
+                      <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-gray-800 shadow-2xs">
+                        <table className="w-full text-left text-xs sm:text-sm">
+                          <thead className="bg-slate-50 dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200 dark:border-gray-800">
+                            <tr>
+                              {headers.map((h, i) => (
+                                <th key={i} scope="col" className="px-4 py-3 sm:px-5">
+                                  {h}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-gray-800 bg-white dark:bg-gray-900">
+                            {rows.map((row, rIdx) => (
+                              <tr
+                                key={rIdx}
+                                className="hover:bg-slate-50/80 dark:hover:bg-gray-800/50 transition-colors"
+                              >
+                                {headers.map((_, cIdx) => {
+                                  const cell = row[cIdx] || "—";
+                                  const isPriceCell = /([0-9,]+(\/-|\/person|couple|\/-person))/i.test(cell) || cIdx === headers.length - 1;
+                                  return (
+                                    <td
+                                      key={cIdx}
+                                      className={`px-4 py-3.5 sm:px-5 ${
+                                        cIdx === 0
+                                          ? "font-bold text-gray-900 dark:text-white"
+                                          : isPriceCell
+                                            ? "font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap"
+                                            : "text-gray-700 dark:text-gray-300 font-medium"
+                                      }`}
+                                    >
+                                      {cell}
+                                    </td>
+                                  );
+                                })}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Table 2: Accommodation Provided at (Optional) */}
+                  {hasTable2 && (
+                    <div className={`space-y-4 ${hasTable1 ? "pt-6 border-t border-slate-100 dark:border-gray-800" : ""}`}>
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-2xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800/60 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-xs">
+                          <Hotel className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                            {pt.hotelTitle || "Accommodation Provided at:"}
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-800/60">
+                              Hotel Details
+                            </span>
+                          </h3>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                            Category-wise hotel stay details across destinations
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-gray-800 shadow-2xs">
+                        <table className="w-full text-left text-xs sm:text-sm">
+                          <thead className="bg-slate-50 dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200 dark:border-gray-800">
+                            <tr>
+                              {hotelHeaders.map((h, i) => (
+                                <th key={i} scope="col" className="px-4 py-3 sm:px-5">
+                                  {h}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-gray-800 bg-white dark:bg-gray-900">
+                            {hotelRows.map((hRow, hrIdx) => (
+                              <tr
+                                key={hrIdx}
+                                className="hover:bg-slate-50/80 dark:hover:bg-gray-800/50 transition-colors"
+                              >
+                                {hotelHeaders.map((_, hcIdx) => {
+                                  const hCell = hRow[hcIdx] || "—";
+                                  return (
+                                    <td
+                                      key={hcIdx}
+                                      className={`px-4 py-3.5 sm:px-5 ${
+                                        hcIdx === 0
+                                          ? "font-bold text-gray-900 dark:text-white"
+                                          : "text-gray-700 dark:text-gray-300 font-medium"
+                                      }`}
+                                    >
+                                      {hCell}
+                                    </td>
+                                  );
+                                })}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </section>
+              );
+            })()}
 
             {/* ━━━ Section Terms & Conditions ━━━ */}
             {packageData.termsAndConditions?.length > 0 && (

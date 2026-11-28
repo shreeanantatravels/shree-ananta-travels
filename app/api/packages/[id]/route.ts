@@ -161,6 +161,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     if (body.isActive !== undefined) body.isActive = String(body.isActive) === 'true';
     if (body.enableRouteMap !== undefined) body.enableRouteMap = String(body.enableRouteMap) === 'true';
     if (body.enableAltitude !== undefined) body.enableAltitude = String(body.enableAltitude) === 'true';
+    if (body.pricingTable) body.pricingTable = safeParseJson(body.pricingTable, null);
 
     // Handle slug update and redirect preservation
     if (body.slug !== undefined) {

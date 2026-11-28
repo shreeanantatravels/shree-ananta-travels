@@ -21,6 +21,17 @@ export interface PackageSEO {
   relatedKeywords?: string[];
 }
 
+export interface PackagePricingTable {
+  enabled: boolean;
+  title?: string;
+  headers?: any;
+  rows?: any;
+  hotelTableEnabled?: boolean;
+  hotelTitle?: string;
+  hotelHeaders?: any;
+  hotelRows?: any;
+}
+
 export interface PackageData {
   _id: string;
   agentId: string;
@@ -33,6 +44,7 @@ export interface PackageData {
   packageType: string;
   enableRouteMap?: boolean;
   enableAltitude?: boolean;
+  pricingTable?: PackagePricingTable;
   route?: string;
   departure?: string;
   tourStyle?: string;

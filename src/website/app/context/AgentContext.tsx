@@ -20,6 +20,7 @@ export interface AgentPackage {
   hasOffer: boolean;
   badges: string[];
   tags?: string[];
+  destinations?: string[];
   seo?: {
     title?: string;
     description?: string;
@@ -28,6 +29,7 @@ export interface AgentPackage {
   };
   inclusions: string[];
   exclusions: string[];
+  pricingTable?: any;
   itinerary?: { day: number; title: string; description: string; }[];
 }
 

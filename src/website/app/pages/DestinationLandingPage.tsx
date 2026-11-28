@@ -73,59 +73,65 @@ export default function DestinationLandingPage({
     });
   }, [siteConfig?.destinations, destinationSlug]);
 
-  // 2. Filter Packages for this Destination Dynamically
+  // 2. Filter Packages for this Destination Dynamically via Canonical Architecture
   const matchedPackages = useMemo(() => {
     if (!packages || packages.length === 0) return [];
 
     const pageCategory = category || 'domestic';
 
-    const STOP_WORDS = new Set([
-      'and', '&', 'the', 'for', 'all', 'from', 'with', 'via',
-      'tour', 'tours', 'trip', 'trips', 'holiday', 'holidays',
-      'package', 'packages', 'destination', 'destinations',
-      'state', 'near', 'in', 'of', 'to', 'pradesh', 'uttar', 'madhya'
-    ]);
+    // Master canonical destinations catalog derived dynamically from siteConfig + all packages
+    const allKnownDestinations = new Set<string>();
+    if (siteConfig?.destinations) {
+      siteConfig.destinations.forEach(d => allKnownDestinations.add(toDestinationSlug(d.name)));
+    }
+    packages.forEach(p => {
+      (p.destinations || []).forEach(d => allKnownDestinations.add(d));
+    });
 
-    const slugTerm = destinationSlug.toLowerCase().replace(/-/g, ' ').trim();
-    const configTerm = (siteConfigDest?.name || '').toLowerCase().trim();
+    const targetSlugs = new Set<string>();
+    const cleanSlug = destinationSlug.toLowerCase().trim();
 
-    // Extract meaningful search tokens (length >= 3, NOT stop words)
-    const tokens = Array.from(
-      new Set(
-        `${slugTerm} ${configTerm}`
-          .split(/\s+/)
-          .map(w => w.replace(/[^a-z0-9]/g, '').trim())
-          .filter(w => w.length >= 3 && !STOP_WORDS.has(w))
-      )
-    );
+    if (siteConfigDest) {
+      targetSlugs.add(toDestinationSlug(siteConfigDest.name));
+    }
+    if (allKnownDestinations.has(cleanSlug)) {
+      targetSlugs.add(cleanSlug);
+    }
+
+    // Match known destination entities contained in a composite slug (e.g. "shimla-and-manali" -> "shimla", "manali")
+    const sortedKnown = Array.from(allKnownDestinations).sort((a, b) => b.length - a.length);
+    for (const known of sortedKnown) {
+      const regex = new RegExp(`(^|-)${known}(-|$)`, 'i');
+      if (regex.test(cleanSlug)) {
+        targetSlugs.add(known);
+      }
+    }
+
+    if (targetSlugs.size === 0) {
+      targetSlugs.add(cleanSlug);
+    }
 
     return packages.filter((pkg: AgentPackage) => {
-      // 1. Strictly enforce category: do not show international on domestic, or vice versa
+      // 1. Strict category enforcement
       if (pageCategory && pkg.category && pkg.category !== pageCategory) {
         return false;
       }
 
+      // 2. Canonical exact array lookup: O(1)
+      const pkgDests = pkg.destinations || [];
+      if (pkgDests.some(d => targetSlugs.has(d))) {
+        return true;
+      }
+
+      // 3. Fallback for un-migrated packages: check location or title
       const loc = (pkg.location || '').toLowerCase();
       const title = (pkg.title || '').toLowerCase();
-      const desc = (pkg.description || '').toLowerCase();
-      const tags = (pkg.tags || []).join(' ').toLowerCase();
-      const itineraryText = ((pkg as any).itinerary || [])
-        .map((it: any) => `${it.city || ''} ${it.title || ''}`)
-        .join(' ')
-        .toLowerCase();
-      const combined = `${loc} ${title} ${desc} ${tags} ${itineraryText}`;
-
-      // Direct inclusion of full term
-      if (configTerm && combined.includes(configTerm)) return true;
-      if (slugTerm && combined.includes(slugTerm)) return true;
-
-      // Check meaningful tokens: at least one token must match as a word or distinct substring
-      return tokens.some(token => {
-        const regex = new RegExp(`\\b${token}\\b`, 'i');
-        return regex.test(combined);
+      return Array.from(targetSlugs).some(s => {
+        const word = s.replace(/-/g, ' ');
+        return loc.includes(word) || title.includes(word);
       });
     });
-  }, [packages, destinationSlug, siteConfigDest, category]);
+  }, [packages, destinationSlug, siteConfigDest, category, siteConfig?.destinations]);
 
   // Always reset scroll to the very top when navigating between destinations
   useEffect(() => {

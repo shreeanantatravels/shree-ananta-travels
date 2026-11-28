@@ -118,6 +118,7 @@ export async function POST(req: Request) {
     if (body.isActive !== undefined) body.isActive = String(body.isActive) === 'true';
     if (body.enableRouteMap !== undefined) body.enableRouteMap = String(body.enableRouteMap) === 'true';
     if (body.enableAltitude !== undefined) body.enableAltitude = String(body.enableAltitude) === 'true';
+    if (body.pricingTable) body.pricingTable = safeParseJson(body.pricingTable, null);
 
     // Handle slug
     let finalSlug = slugifyPackage(body.slug || '');
