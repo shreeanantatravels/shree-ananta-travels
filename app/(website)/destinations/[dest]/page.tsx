@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import DestinationLandingPage from '@website/app/pages/DestinationLandingPage';
-import { fromDestinationSlug } from '@/lib/utils/slugify';
+import { fromDestinationSlug, toDestinationSlug } from '@/lib/utils/slugify';
 import connectDB from '@/lib/db/connect';
 import SiteConfig from '@/lib/db/models/SiteConfig';
 import Package from '@/lib/db/models/Package';
@@ -22,7 +22,8 @@ async function getDestinationServerData(destSlug: string) {
       const match = config.destinations.find((d: any) => {
         const cleanName = (d.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         const cleanTarget = cleanSlug.replace(/[^a-z0-9]/g, '');
-        return cleanName === cleanTarget || cleanName.includes(cleanTarget) || cleanTarget.includes(cleanName);
+        const dSlug = toDestinationSlug(d.name || '');
+        return cleanName === cleanTarget || cleanSlug === dSlug;
       });
       if (match) {
         if (match.image) heroImage = match.image;

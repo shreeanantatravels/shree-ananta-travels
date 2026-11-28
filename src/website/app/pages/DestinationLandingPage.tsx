@@ -11,6 +11,7 @@ import {
   resolveDynamicDestinationData,
   type DynamicDestinationData
 } from '../data/destinationData';
+import { toDestinationSlug } from '@/lib/utils/slugify';
 import { getCleanPhoneDigits } from '@/lib/utils/contactConfig';
 import { toast } from 'sonner';
 import {
@@ -63,20 +64,47 @@ export default function DestinationLandingPage({
   const siteConfigDest = useMemo(() => {
     if (!siteConfig?.destinations) return null;
     const clean = destinationSlug.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    // Exact name match or exact slug match
     return siteConfig.destinations.find(d => {
       const dClean = d.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-      return dClean === clean || dClean.includes(clean) || clean.includes(dClean);
+      const dSlug = toDestinationSlug(d.name);
+      return dClean === clean || destinationSlug === dSlug;
     });
   }, [siteConfig?.destinations, destinationSlug]);
 
   // 2. Filter Packages for this Destination Dynamically
   const matchedPackages = useMemo(() => {
     if (!packages || packages.length === 0) return [];
+
+    const pageCategory = category || 'domestic';
+
+    const STOP_WORDS = new Set([
+      'and', '&', 'the', 'for', 'all', 'from', 'with', 'via',
+      'tour', 'tours', 'trip', 'trips', 'holiday', 'holidays',
+      'package', 'packages', 'destination', 'destinations',
+      'state', 'near', 'in', 'of', 'to', 'pradesh', 'uttar', 'madhya'
+    ]);
+
     const slugTerm = destinationSlug.toLowerCase().replace(/-/g, ' ').trim();
     const configTerm = (siteConfigDest?.name || '').toLowerCase().trim();
-    const searchTerms = [slugTerm, configTerm].filter(Boolean);
+
+    // Extract meaningful search tokens (length >= 3, NOT stop words)
+    const tokens = Array.from(
+      new Set(
+        `${slugTerm} ${configTerm}`
+          .split(/\s+/)
+          .map(w => w.replace(/[^a-z0-9]/g, '').trim())
+          .filter(w => w.length >= 3 && !STOP_WORDS.has(w))
+      )
+    );
 
     return packages.filter((pkg: AgentPackage) => {
+      // 1. Strictly enforce category: do not show international on domestic, or vice versa
+      if (pageCategory && pkg.category && pkg.category !== pageCategory) {
+        return false;
+      }
+
       const loc = (pkg.location || '').toLowerCase();
       const title = (pkg.title || '').toLowerCase();
       const desc = (pkg.description || '').toLowerCase();
@@ -87,16 +115,17 @@ export default function DestinationLandingPage({
         .toLowerCase();
       const combined = `${loc} ${title} ${desc} ${tags} ${itineraryText}`;
 
-      return searchTerms.some(term => {
-        if (!term) return false;
-        // Direct inclusion
-        if (combined.includes(term)) return true;
-        // Word matches (length >= 3)
-        const words = term.split(/\s+/).filter(w => w.length >= 3);
-        return words.length > 0 && words.some(w => combined.includes(w));
+      // Direct inclusion of full term
+      if (configTerm && combined.includes(configTerm)) return true;
+      if (slugTerm && combined.includes(slugTerm)) return true;
+
+      // Check meaningful tokens: at least one token must match as a word or distinct substring
+      return tokens.some(token => {
+        const regex = new RegExp(`\\b${token}\\b`, 'i');
+        return regex.test(combined);
       });
     });
-  }, [packages, destinationSlug, siteConfigDest]);
+  }, [packages, destinationSlug, siteConfigDest, category]);
 
   // Always reset scroll to the very top when navigating between destinations
   useEffect(() => {
@@ -124,7 +153,16 @@ export default function DestinationLandingPage({
     return resolveDynamicDestinationData(destinationSlug, matchedPackages, mergedConfig, contactPhone);
   }, [destinationSlug, matchedPackages, siteConfigDest, effectiveAttractions, contactPhone]);
 
-  // 4. Lead Form State
+  // 4. Dynamic Hero Image State with fail-safe fallback
+  const initialHero = destData.heroImage || matchedPackages[0]?.imageUrl1 || matchedPackages[0]?.imageUrl2 || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1600&q=85&auto=format';
+  const [heroImgSrc, setHeroImgSrc] = useState(initialHero);
+
+  useEffect(() => {
+    const candidate = destData.heroImage || matchedPackages[0]?.imageUrl1 || matchedPackages[0]?.imageUrl2 || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1600&q=85&auto=format';
+    setHeroImgSrc(candidate);
+  }, [destData.heroImage, matchedPackages]);
+
+  // 5. Lead Form State
   const [showPlanTourModal, setShowPlanTourModal] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -219,10 +257,16 @@ export default function DestinationLandingPage({
       <section className="relative w-full overflow-hidden bg-slate-900">
         <div className="absolute inset-0 z-0">
           <img
-            src={destData.heroImage}
+            src={heroImgSrc}
             alt={`${destData.name} Tour Packages - ${displayName}`}
             fetchPriority="high"
             decoding="async"
+            onError={() => {
+              const fallback = matchedPackages[0]?.imageUrl1 || matchedPackages[0]?.imageUrl2 || (matchedPackages[0] as any)?.imageUrl3 || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1600&q=85&auto=format';
+              if (heroImgSrc !== fallback) {
+                setHeroImgSrc(fallback);
+              }
+            }}
             className="w-full h-full object-cover object-center scale-105 animate-in fade-in duration-700"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-900/40" />
@@ -399,7 +443,7 @@ export default function DestinationLandingPage({
 
                         {/* Location Badge */}
                         <div className="absolute bottom-3 left-3 z-10 px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 text-[11px] font-black uppercase tracking-wider shadow-sm">
-                          {destData.name}
+                          {pkg.location ? pkg.location.split(',')[0].trim() : destData.name}
                         </div>
                       </div>
 
