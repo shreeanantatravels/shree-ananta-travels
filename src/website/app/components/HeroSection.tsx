@@ -1,11 +1,100 @@
 "use client";
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, memo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useAgent } from '../context/AgentContext';
 import { toDestinationSlug } from '@/lib/utils/slugify';
+
+/* ── Cloudinary Image Optimization Helpers ────────────────────────── */
+const getOptimizedCloudinaryUrl = (url: string, width = 1920) => {
+  if (!url || typeof url !== 'string') return url;
+  if (url.includes('res.cloudinary.com') && url.includes('/image/upload/')) {
+    if (!url.includes('/image/upload/f_auto') && !url.includes('/image/upload/w_')) {
+      return url.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${width}/`);
+    }
+  }
+  return url;
+};
+
+const getCloudinarySrcSet = (url: string) => {
+  if (!url || typeof url !== 'string' || !url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) {
+    return undefined;
+  }
+  return `${getOptimizedCloudinaryUrl(url, 640)} 640w, ${getOptimizedCloudinaryUrl(url, 1080)} 1080w, ${getOptimizedCloudinaryUrl(url, 1920)} 1920w`;
+};
+
+/* ── Isolated Typewriter Search Input (Prevents HeroSection Re-renders) ── */
+const DEFAULT_SEARCH_PHRASES = [
+  "Search 'Kashmir Packages'...",
+  "Search 'Maldives Water Villas'...",
+  "Search 'Dubai Luxury Tour'...",
+  "Search 'Kailash Mansarovar Yatra'...",
+  "Search 'Goa Beach Resort'...",
+  "Search 'Kerala Backwaters'...",
+  "Search 'Switzerland Alps'...",
+  "Search destinations, holiday packages..."
+];
+
+interface AnimatedSearchInputProps {
+  value: string;
+  onChange: (val: string) => void;
+  onFocus: () => void;
+  className: string;
+  fallbackPlaceholder?: string;
+  phrases?: string[];
+}
+
+const AnimatedSearchInput = memo(function AnimatedSearchInput({
+  value,
+  onChange,
+  onFocus,
+  className,
+  fallbackPlaceholder = "Search destinations, packages...",
+  phrases = DEFAULT_SEARCH_PHRASES,
+}: AnimatedSearchInputProps) {
+  const [animatedPlaceholder, setAnimatedPlaceholder] = useState('');
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const currentPhrase = phrases[phraseIndex] || fallbackPlaceholder;
+    let speed = isDeleting ? 35 : 70;
+
+    if (!isDeleting && animatedPlaceholder === currentPhrase) {
+      speed = 2200;
+    } else if (isDeleting && animatedPlaceholder === '') {
+      speed = 300;
+    }
+
+    const timer = setTimeout(() => {
+      if (isDeleting && animatedPlaceholder === '') {
+        setIsDeleting(false);
+        setPhraseIndex((prev) => (prev + 1) % phrases.length);
+      } else if (!isDeleting && animatedPlaceholder !== currentPhrase) {
+        setAnimatedPlaceholder(currentPhrase.slice(0, animatedPlaceholder.length + 1));
+      } else if (isDeleting && animatedPlaceholder !== '') {
+        setAnimatedPlaceholder(currentPhrase.slice(0, animatedPlaceholder.length - 1));
+      } else if (!isDeleting && animatedPlaceholder === currentPhrase) {
+        setIsDeleting(true);
+      }
+    }, speed);
+
+    return () => clearTimeout(timer);
+  }, [animatedPlaceholder, isDeleting, phraseIndex, phrases, fallbackPlaceholder]);
+
+  return (
+    <input
+      type="text"
+      value={value}
+      onFocus={onFocus}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={animatedPlaceholder || fallbackPlaceholder}
+      className={className}
+    />
+  );
+});
 
 export function HeroSection() {
   const router = useRouter();
@@ -53,47 +142,7 @@ export function HeroSection() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  /* ── Typewriter Animated Placeholder Effect ──────────────────────── */
-  const SEARCH_PHRASES = useMemo(() => [
-    "Search 'Kashmir Packages'...",
-    "Search 'Maldives Water Villas'...",
-    "Search 'Dubai Luxury Tour'...",
-    "Search 'Kailash Mansarovar Yatra'...",
-    "Search 'Goa Beach Resort'...",
-    "Search 'Kerala Backwaters'...",
-    "Search 'Switzerland Alps'...",
-    "Search destinations, holiday packages..."
-  ], []);
 
-  const [animatedPlaceholder, setAnimatedPlaceholder] = useState('');
-  const [phraseIndex, setPhraseIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    const currentPhrase = SEARCH_PHRASES[phraseIndex];
-    let speed = isDeleting ? 35 : 70;
-
-    if (!isDeleting && animatedPlaceholder === currentPhrase) {
-      speed = 2200;
-    } else if (isDeleting && animatedPlaceholder === '') {
-      speed = 300;
-    }
-
-    const timer = setTimeout(() => {
-      if (isDeleting && animatedPlaceholder === '') {
-        setIsDeleting(false);
-        setPhraseIndex((prev) => (prev + 1) % SEARCH_PHRASES.length);
-      } else if (!isDeleting && animatedPlaceholder !== currentPhrase) {
-        setAnimatedPlaceholder(currentPhrase.slice(0, animatedPlaceholder.length + 1));
-      } else if (isDeleting && animatedPlaceholder !== '') {
-        setAnimatedPlaceholder(currentPhrase.slice(0, animatedPlaceholder.length - 1));
-      } else if (!isDeleting && animatedPlaceholder === currentPhrase) {
-        setIsDeleting(true);
-      }
-    }, speed);
-
-    return () => clearTimeout(timer);
-  }, [animatedPlaceholder, isDeleting, phraseIndex, SEARCH_PHRASES]);
 
   /* ── Compute Autocomplete Suggestions ────────────────────────────── */
   const suggestions = useMemo(() => {
@@ -270,7 +319,9 @@ export function HeroSection() {
         return (
           <img
             key={index}
-            src={image}
+            src={getOptimizedCloudinaryUrl(image, 1920)}
+            srcSet={getCloudinarySrcSet(image)}
+            sizes="100vw"
             alt={`Hero Banner ${index + 1}`}
             loading={isLcp ? "eager" : "lazy"}
             fetchPriority={isLcp ? "high" : "low"}
@@ -307,15 +358,14 @@ export function HeroSection() {
               <div className="flex flex-row items-center gap-1.5 sm:gap-2">
                 <div className="flex-1 flex items-center bg-gray-50 dark:bg-gray-800/80 rounded-lg sm:rounded-xl md:rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 w-full border border-gray-200 dark:border-gray-700 focus-within:border-[var(--theme-primary)] transition-all">
                   <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-gray-400 mr-2 flex-shrink-0" />
-                  <input
-                    type="text"
+                  <AnimatedSearchInput
                     value={searchQuery}
                     onFocus={() => setShowSuggestions(true)}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
+                    onChange={(val) => {
+                      setSearchQuery(val);
                       setShowSuggestions(true);
                     }}
-                    placeholder={animatedPlaceholder || "Search destinations, packages..."}
+                    fallbackPlaceholder="Search destinations, packages..."
                     className="w-full bg-transparent outline-none text-gray-900 dark:text-white placeholder-gray-400 text-xs md:text-sm font-medium"
                   />
                 </div>
@@ -348,15 +398,14 @@ export function HeroSection() {
               <div className="flex flex-row items-center gap-1.5 sm:gap-2">
                 <div className="flex-1 flex items-center bg-gray-50 dark:bg-gray-800/80 rounded-lg sm:rounded-xl md:rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 w-full border border-gray-200 dark:border-gray-700 focus-within:border-[var(--theme-primary)] transition-all">
                   <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-gray-400 mr-2 flex-shrink-0" />
-                  <input
-                    type="text"
+                  <AnimatedSearchInput
                     value={searchQuery}
                     onFocus={() => setShowSuggestions(true)}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
+                    onChange={(val) => {
+                      setSearchQuery(val);
                       setShowSuggestions(true);
                     }}
-                    placeholder={animatedPlaceholder || "Search destinations, packages..."}
+                    fallbackPlaceholder="Search destinations, packages..."
                     className="w-full bg-transparent outline-none text-gray-900 dark:text-white placeholder-gray-400 text-xs md:text-sm font-medium"
                   />
                 </div>
@@ -389,15 +438,14 @@ export function HeroSection() {
               <div className="flex flex-row items-center gap-1.5 sm:gap-2">
                 <div className="flex-1 flex items-center bg-white/10 dark:bg-white/5 rounded-lg sm:rounded-xl md:rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 w-full border border-[#d4af37]/30 focus-within:border-[#d4af37] transition-all">
                   <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-[#f3d375] mr-2 flex-shrink-0" />
-                  <input
-                    type="text"
+                  <AnimatedSearchInput
                     value={searchQuery}
                     onFocus={() => setShowSuggestions(true)}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
+                    onChange={(val) => {
+                      setSearchQuery(val);
                       setShowSuggestions(true);
                     }}
-                    placeholder={animatedPlaceholder || "Search luxury holiday packages..."}
+                    fallbackPlaceholder="Search luxury holiday packages..."
                     className="w-full bg-transparent outline-none text-white placeholder-[#f3d375]/70 text-xs md:text-sm font-medium"
                   />
                 </div>
@@ -429,15 +477,14 @@ export function HeroSection() {
             <div className="flex flex-row items-center gap-1.5 sm:gap-2">
               <div className="flex-1 flex items-center bg-gray-50 dark:bg-gray-800/80 rounded-lg sm:rounded-xl md:rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 w-full border border-gray-200 dark:border-gray-700 focus-within:border-[var(--theme-primary)] transition-all">
                 <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-gray-400 mr-2 flex-shrink-0" />
-                <input
-                  type="text"
+                <AnimatedSearchInput
                   value={searchQuery}
                   onFocus={() => setShowSuggestions(true)}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
+                  onChange={(val) => {
+                    setSearchQuery(val);
                     setShowSuggestions(true);
                   }}
-                  placeholder={animatedPlaceholder || "Search destinations, packages..."}
+                  fallbackPlaceholder="Search destinations, packages..."
                   className="w-full bg-transparent outline-none text-gray-900 dark:text-white placeholder-gray-400 text-xs md:text-sm font-medium"
                 />
               </div>

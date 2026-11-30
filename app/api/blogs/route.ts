@@ -18,13 +18,6 @@ export async function GET(req: Request) {
     await connectDB();
     const { searchParams } = new URL(req.url);
 
-    // Auto-promote scheduled posts whose time has arrived
-    const now = new Date();
-    await Blog.updateMany(
-      { status: 'scheduled', scheduledAt: { $lte: now } },
-      { $set: { status: 'published', publishedAt: now } }
-    );
-
     const isAdmin = searchParams.get('admin') === 'true';
     const statusParam = searchParams.get('status');
     const categorySlug = searchParams.get('category');
@@ -39,7 +32,15 @@ export async function GET(req: Request) {
     let userAuthed = false;
     if (isAdmin) {
       const userId = await getAuthUserId();
-      if (userId) userAuthed = true;
+      if (userId) {
+        userAuthed = true;
+        // Auto-promote scheduled posts ONLY when an authenticated admin accesses the dashboard
+        const now = new Date();
+        await Blog.updateMany(
+          { status: 'scheduled', scheduledAt: { $lte: now } },
+          { $set: { status: 'published', publishedAt: now } }
+        );
+      }
     }
 
     const query: any = {};

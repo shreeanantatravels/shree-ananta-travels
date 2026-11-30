@@ -54,7 +54,14 @@ export async function GET(req: Request) {
     if (searchParams.has('isTrending')) filter.isTrending = searchParams.get('isTrending') === 'true';
     if (searchParams.has('packageType')) filter.packageType = searchParams.get('packageType');
 
-    const packages = await Package.find(filter).sort({ createdAt: -1 });
+    const PUBLIC_PACKAGE_FIELDS =
+      'title slug description location duration category packageType originalPrice discountedPrice imageUrl1 imageUrl2 isActive isTrending hasOffer badges tags destinations departure tourStyle inclusions exclusions createdAt';
+
+    let query = Package.find(filter).sort({ createdAt: -1 });
+    if (searchParams.get('full') !== 'true') {
+      query = query.select(PUBLIC_PACKAGE_FIELDS);
+    }
+    const packages = await query.lean();
     
     return NextResponse.json({ success: true, count: packages.length, data: packages });
   } catch (error: any) {

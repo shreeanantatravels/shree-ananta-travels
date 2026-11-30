@@ -177,7 +177,10 @@ export default async function WebsiteLayout({
   try {
     await connectDB();
     const [pkgs, cfg, adminUser] = await Promise.all([
-      Package.find({ isActive: true }).sort({ createdAt: -1 }).lean(),
+      Package.find({ isActive: true })
+        .select('title slug description location duration category packageType originalPrice discountedPrice imageUrl1 imageUrl2 isActive isTrending hasOffer badges tags destinations departure tourStyle inclusions exclusions createdAt')
+        .sort({ createdAt: -1 })
+        .lean(),
       SiteConfig.findOne({ _singleton: true }).lean(),
       AdminUser.findOne().select('name businessName email whatsapp logo tagline theme').lean(),
     ]);

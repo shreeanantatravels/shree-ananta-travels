@@ -144,32 +144,42 @@ export function AgentProvider({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Background-refresh data without blocking the UI when SSR already provided initial data
-    Promise.all([
-      fetch('/api/auth/me', { cache: 'no-store' }).then(r => r.json()).catch(() => ({ success: false })),
-      fetch('/api/packages?isActive=true', { cache: 'no-store' }).then(r => r.json()).catch(() => ({ success: false })),
-      fetch('/api/site-config', { cache: 'no-store' }).then(r => r.json()).catch(() => ({ success: false })),
-    ])
-      .then(([userData, packagesData, configData]) => {
+    // 1. Session check: Always verify auth state via /api/auth/me without blocking UI
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((userData) => {
         if (userData.success && (userData.agent || userData.data)) {
           setAgent(userData.agent || userData.data);
-        } else if (configData.success && configData.agent) {
-          setAgent(configData.agent);
-        }
-
-        if (packagesData.success && packagesData.data) {
-          setPackages(packagesData.data);
-        }
-
-        if (configData.success && configData.data) {
-          const cfg = configData.data;
-          cfg.contactPhone = configData.agent?.whatsapp?.trim() || cfg.contactPhone?.trim() || DEFAULT_CONTACT_PHONE;
-          setSiteConfig(cfg);
         }
       })
-      .catch(() => setError('Failed to connect to server'))
-      .finally(() => setIsLoading(false));
-  }, []);
+      .catch(() => {});
+
+    // 2. Data check: Only fetch packages & siteConfig if SSR did NOT already provide them
+    if (!hasInitialData) {
+      Promise.all([
+        fetch('/api/packages?isActive=true', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ success: false })),
+        fetch('/api/site-config', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ success: false })),
+      ])
+        .then(([packagesData, configData]) => {
+          if (packagesData.success && packagesData.data) {
+            setPackages(packagesData.data);
+          }
+
+          if (configData.success && configData.data) {
+            const cfg = configData.data;
+            cfg.contactPhone = configData.agent?.whatsapp?.trim() || cfg.contactPhone?.trim() || DEFAULT_CONTACT_PHONE;
+            setSiteConfig(cfg);
+            if (configData.agent) {
+              setAgent((prev) => prev || configData.agent);
+            }
+          }
+        })
+        .catch(() => setError('Failed to connect to server'))
+        .finally(() => setIsLoading(false));
+    } else {
+      setIsLoading(false);
+    }
+  }, [hasInitialData]);
 
   return (
     <AgentContext.Provider value={{
