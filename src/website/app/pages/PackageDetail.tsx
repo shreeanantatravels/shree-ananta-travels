@@ -30,6 +30,7 @@ import {
   X,
   PhoneCall,
   QrCode,
+  Landmark,
 } from "lucide-react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
@@ -1835,6 +1836,36 @@ export default function PackageDetail({ initialPackage }: { initialPackage?: any
                 <QrCode className="w-4 h-4" />
                 <span>View Payment QR Code</span>
               </button>
+
+              {/* Official Bank Transfer Details */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-gray-800/70 border border-slate-200/80 dark:border-gray-700/70 space-y-2 text-xs">
+                <div className="flex items-center gap-2 font-black text-gray-900 dark:text-white uppercase tracking-wide text-[11px]">
+                  <Landmark className="w-3.5 h-3.5 text-[var(--theme-primary)] flex-shrink-0" />
+                  <span>Bank Details (NEFT / IMPS / RTGS)</span>
+                </div>
+                <div className="space-y-1 text-gray-700 dark:text-gray-300">
+                  <div className="flex justify-between gap-2">
+                    <span className="text-gray-500 dark:text-gray-400">Bank:</span>
+                    <span className="font-bold text-right">IndusInd Bank</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-gray-500 dark:text-gray-400">Branch:</span>
+                    <span className="font-semibold text-right">Kailash Colony, Delhi</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-gray-500 dark:text-gray-400">A/c Name:</span>
+                    <span className="font-bold text-right">Shree Ananta Travels</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-gray-500 dark:text-gray-400">A/c No:</span>
+                    <span className="font-mono font-bold text-gray-900 dark:text-white">201039196432</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-gray-500 dark:text-gray-400">IFSC:</span>
+                    <span className="font-mono font-bold text-gray-900 dark:text-white">INDB0000160</span>
+                  </div>
+                </div>
+              </div>
 
               <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900/60 flex items-start gap-2.5">
                 <FontAwesomeIcon icon={faWhatsapp} className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
