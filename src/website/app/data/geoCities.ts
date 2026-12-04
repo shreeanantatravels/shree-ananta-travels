@@ -89,6 +89,27 @@ export const VERIFIED_DESTINATIONS: Record<string, GeoPoint> = {
   auli: { lat: 30.5300, lng: 79.5600, name: "Auli", state: "Uttarakhand" },
   kausani: { lat: 29.8543, lng: 79.5967, name: "Kausani", state: "Uttarakhand" },
   almora: { lat: 29.5971, lng: 79.6591, name: "Almora", state: "Uttarakhand" },
+  kasar_devi: {
+    lat: 29.6345,
+    lng: 79.6626,
+    name: "Kasar Devi",
+    state: "Uttarakhand",
+    aliases: ["kasar devi", "kasar devi temple", "hippie hills", "crank's ridge"]
+  },
+  jageshwar: {
+    lat: 29.6377,
+    lng: 79.8529,
+    name: "Jageshwar Dham",
+    state: "Uttarakhand",
+    aliases: ["jageshwar", "jageshwar dham", "dandeshwar"]
+  },
+  mukteshwar: {
+    lat: 29.4722,
+    lng: 79.6479,
+    name: "Mukteshwar",
+    state: "Uttarakhand",
+    aliases: ["mukteshwar", "mukteshwar dham", "chauli ki jali", "bhalu gaad"]
+  },
   ranikhet: { lat: 29.6434, lng: 79.4322, name: "Ranikhet", state: "Uttarakhand" },
   kainchi_dham: {
     lat: 29.4239,
