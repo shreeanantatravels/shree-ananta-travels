@@ -57,8 +57,9 @@ export async function GET(req: Request) {
     const PUBLIC_PACKAGE_FIELDS =
       'title slug description location duration category packageType originalPrice discountedPrice imageUrl1 imageUrl2 isActive isTrending hasOffer badges tags destinations departure tourStyle inclusions exclusions createdAt';
 
+    const isFullRequested = searchParams.get('full') === 'true' || Boolean(await getAuthUserId());
     let query = Package.find(filter).sort({ createdAt: -1 });
-    if (searchParams.get('full') !== 'true') {
+    if (!isFullRequested) {
       query = query.select(PUBLIC_PACKAGE_FIELDS);
     }
     const packages = await query.lean();

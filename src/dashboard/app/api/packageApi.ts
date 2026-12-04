@@ -81,7 +81,7 @@ export const packageApi = createApi({
   tagTypes: ['Package'],
   endpoints: (builder) => ({
     getPackages: builder.query<{ success: boolean; data: PackageData[] }, void>({
-      query: () => '/packages',
+      query: () => '/packages?full=true',
       providesTags: ['Package'],
     }),
     createPackage: builder.mutation<{ success: boolean; data: PackageData }, FormData>({
