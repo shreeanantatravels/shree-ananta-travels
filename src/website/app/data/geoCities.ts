@@ -193,7 +193,11 @@ export const VERIFIED_DESTINATIONS: Record<string, GeoPoint> = {
   kolkata: { lat: 22.5726, lng: 88.3639, name: "Kolkata", state: "West Bengal", aliases: ["calcutta"] },
   darjeeling: { lat: 27.0410, lng: 88.2663, name: "Darjeeling", state: "West Bengal" },
   gangtok: { lat: 27.3389, lng: 88.6065, name: "Gangtok", state: "Sikkim" },
-  guwahati: { lat: 26.1445, lng: 91.7362, name: "Guwahati", state: "Assam", aliases: ["kamakhya"] },
+  guwahati: { lat: 26.1445, lng: 91.7362, name: "Guwahati", state: "Assam", aliases: ["kamakhya", "guwahati airport"] },
+  tezpur: { lat: 26.6528, lng: 92.7926, name: "Tezpur", state: "Assam" },
+  dirang: { lat: 27.3610, lng: 92.2407, name: "Dirang", state: "Arunachal Pradesh", aliases: ["dirang valley"] },
+  tawang: { lat: 27.5860, lng: 91.8594, name: "Tawang", state: "Arunachal Pradesh", aliases: ["tawang monastery", "sela pass"] },
+  bomdila: { lat: 27.2648, lng: 92.4159, name: "Bomdila", state: "Arunachal Pradesh", aliases: ["bomdila monastery"] },
   shillong: { lat: 25.5788, lng: 91.8933, name: "Shillong", state: "Meghalaya" },
   kaziranga: { lat: 26.5775, lng: 93.1711, name: "Kaziranga", state: "Assam" },
 
