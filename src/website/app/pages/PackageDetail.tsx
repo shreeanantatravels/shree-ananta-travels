@@ -28,7 +28,6 @@ import {
   Table,
   Maximize2,
   X,
-  PhoneCall,
   QrCode,
   Landmark,
 } from "lucide-react";
@@ -43,7 +42,7 @@ import { PlanTourModal } from "../components/PlanTourModal";
 import { PackageRouteMap } from "../components/PackageRouteMap";
 import { useState, useEffect } from "react";
 import { useAgent } from "../context/AgentContext";
-import { getDisplayPhone, getTelHref, getWhatsAppUrl } from "../utils/contactConfig";
+import { getDisplayPhone, getWhatsAppUrl } from "../utils/contactConfig";
 
 export function formatPackageData(pkg: any) {
   if (!pkg) return null;
@@ -1792,25 +1791,35 @@ export default function PackageDetail({ initialPackage }: { initialPackage?: any
                 })}
               </div>
 
-              {/* Direct Phone Support */}
+              {/* Direct WhatsApp Support */}
               <div className="p-4 bg-slate-100 dark:bg-gray-800 rounded-2xl flex items-center justify-between gap-3">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                    Direct Phone Support
+                    Direct WhatsApp Support
                   </p>
                   <a
-                    href={getTelHref(phoneNum)}
-                    className="text-xs font-black text-gray-900 dark:text-white hover:text-[var(--theme-primary)]"
+                    href={getWhatsAppUrl(
+                      phoneNum,
+                      `Hello Shree Ananta Travels! I would like to enquire about "${packageData.title}".`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-black text-gray-900 dark:text-white hover:text-[#25D366]"
                   >
                     {getDisplayPhone(phoneNum)}
                   </a>
                 </div>
                 <a
-                  href={getTelHref(phoneNum)}
-                  className="p-2.5 bg-blue-600 text-white rounded-xl shadow-sm hover:scale-105 transition-transform"
-                  aria-label="Call directly"
+                  href={getWhatsAppUrl(
+                    phoneNum,
+                    `Hello Shree Ananta Travels! I would like to enquire about "${packageData.title}".`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2.5 bg-[#25D366] hover:bg-[#20BA5A] text-white rounded-xl shadow-sm hover:scale-105 transition-transform flex items-center justify-center"
+                  aria-label="Chat on WhatsApp"
                 >
-                  <PhoneCall className="w-4 h-4" />
+                  <FontAwesomeIcon icon={faWhatsapp} className="w-4 h-4" />
                 </a>
               </div>
             </div>
