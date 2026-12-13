@@ -313,7 +313,7 @@ export function HeroSection() {
 
 
   const renderBannerImages = () => (
-    <div className="relative w-full h-[180px] sm:h-[240px] md:h-[380px] lg:h-[400px] overflow-hidden">
+    <div className="relative w-full aspect-[3/1] overflow-hidden">
       {images.map((image, index) => {
         const isLcp = index === 0;
         return (
@@ -326,8 +326,8 @@ export function HeroSection() {
             loading={isLcp ? "eager" : "lazy"}
             fetchPriority={isLcp ? "high" : "low"}
             decoding="async"
-            width={1920}
-            height={400}
+            width={2172}
+            height={724}
             className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ${
               index === currentImageIndex
                 ? 'opacity-100 z-10'
@@ -345,14 +345,14 @@ export function HeroSection() {
 
   if (layoutVariant === 'centered') {
     return (
-      <div className="relative z-30 w-full bg-gray-50 dark:bg-gray-900 pb-2">
+      <div className="relative z-30 w-full bg-gray-50 dark:bg-gray-900 pb-3">
         {/* Banner Image Container */}
-        <section className="relative w-full h-[180px] sm:h-[240px] md:h-[380px] lg:h-[400px] overflow-hidden">
+        <section className="relative w-full overflow-hidden bg-slate-900">
           {renderBannerImages()}
         </section>
 
         {/* Search Bar - Compact Theme Glassmorphism */}
-        <div className="relative z-40 max-w-2xl md:max-w-3xl mx-auto px-3 sm:px-4 -mt-4 sm:-mt-6 md:-mt-8">
+        <div className="relative z-40 max-w-2xl md:max-w-3xl mx-auto px-3 sm:px-4 mt-3 sm:mt-4">
           <div ref={searchRef} className="relative">
             <form onSubmit={handleSearchSubmit} className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl shadow-[0_15px_35px_rgba(0,0,0,0.15)] rounded-xl sm:rounded-2xl md:rounded-3xl border border-gray-100 dark:border-gray-800 p-1.5 sm:p-2.5">
               <div className="flex flex-row items-center gap-1.5 sm:gap-2">
@@ -385,14 +385,14 @@ export function HeroSection() {
 
   if (layoutVariant === 'left-aligned') {
     return (
-      <div className="relative z-30 w-full bg-gray-50 dark:bg-gray-900 pb-2">
+      <div className="relative z-30 w-full bg-gray-50 dark:bg-gray-900 pb-3">
         {/* Banner Image Container */}
-        <section className="relative w-full h-[180px] sm:h-[240px] md:h-[380px] lg:h-[400px] overflow-hidden">
+        <section className="relative w-full overflow-hidden bg-slate-900">
           {renderBannerImages()}
         </section>
 
         {/* Search Bar - Compact Theme Glassmorphism */}
-        <div className="relative z-40 max-w-2xl md:max-w-3xl mx-auto px-3 sm:px-4 -mt-4 sm:-mt-6 md:-mt-8">
+        <div className="relative z-40 max-w-2xl md:max-w-3xl mx-auto px-3 sm:px-4 mt-3 sm:mt-4">
           <div ref={searchRef} className="relative">
             <form onSubmit={handleSearchSubmit} className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl shadow-[0_15px_35px_rgba(0,0,0,0.15)] rounded-xl sm:rounded-2xl md:rounded-3xl border border-gray-100 dark:border-gray-800 p-1.5 sm:p-2.5">
               <div className="flex flex-row items-center gap-1.5 sm:gap-2">
@@ -425,14 +425,14 @@ export function HeroSection() {
 
   if (layoutVariant === 'royal-gold') {
     return (
-      <div className="relative z-30 w-full bg-gray-50 dark:bg-gray-900 pb-2">
+      <div className="relative z-30 w-full bg-gray-50 dark:bg-gray-900 pb-3">
         {/* Banner Image Container */}
-        <section className="relative w-full h-[180px] sm:h-[240px] md:h-[380px] lg:h-[400px] overflow-hidden bg-[#0a1c3d]">
+        <section className="relative w-full overflow-hidden bg-[#0a1c3d]">
           {renderBannerImages()}
         </section>
 
         {/* Search Bar - Compact Royal Gold Theme */}
-        <div className="relative z-40 max-w-2xl md:max-w-3xl mx-auto px-3 sm:px-4 -mt-4 sm:-mt-6 md:-mt-8">
+        <div className="relative z-40 max-w-2xl md:max-w-3xl mx-auto px-3 sm:px-4 mt-3 sm:mt-4">
           <div ref={searchRef} className="relative">
             <form onSubmit={handleSearchSubmit} className="bg-[#0a1c3d]/95 dark:bg-black/90 backdrop-blur-2xl p-1.5 sm:p-3 rounded-xl sm:rounded-2xl md:rounded-3xl border-2 border-[#d4af37]/50 shadow-xl shadow-[#0a1c3d]/80">
               <div className="flex flex-row items-center gap-1.5 sm:gap-2">
@@ -464,14 +464,14 @@ export function HeroSection() {
   }
 
   return (
-    <div className="relative z-30 w-full bg-gray-50 dark:bg-gray-900 pb-2">
+    <div className="relative z-30 w-full bg-gray-50 dark:bg-gray-900 pb-3">
       {/* Banner Image Container */}
-      <section className="relative w-full h-[180px] sm:h-[240px] md:h-[380px] lg:h-[400px] overflow-hidden">
+      <section className="relative w-full overflow-hidden bg-slate-900">
         {renderBannerImages()}
       </section>
 
       {/* Search Bar - Compact Theme Glassmorphism */}
-      <div className="relative z-40 max-w-2xl md:max-w-3xl mx-auto px-3 sm:px-4 -mt-4 sm:-mt-6 md:-mt-8">
+      <div className="relative z-40 max-w-2xl md:max-w-3xl mx-auto px-3 sm:px-4 mt-3 sm:mt-4">
         <div ref={searchRef} className="relative">
           <form onSubmit={handleSearchSubmit} className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl shadow-[0_15px_35px_rgba(0,0,0,0.15)] rounded-xl sm:rounded-2xl md:rounded-3xl border border-gray-100 dark:border-gray-800 p-1.5 sm:p-2.5">
             <div className="flex flex-row items-center gap-1.5 sm:gap-2">

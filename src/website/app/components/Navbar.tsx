@@ -146,17 +146,17 @@ export function Navbar() {
     }`}>
       <nav aria-label="Main Navigation" className={`mx-auto transition-all duration-300 ${
         isScrolled 
-          ? `max-w-[1600px] bg-white/95 dark:bg-gray-900/95 backdrop-blur-2xl shadow-xl border border-gray-200/50 dark:border-gray-800/50 px-4 sm:px-6 py-2.5 sm:py-3 ${
+          ? `max-w-[1600px] bg-white/95 dark:bg-gray-900/95 backdrop-blur-2xl shadow-xl border border-gray-200/50 dark:border-gray-800/50 px-3 lg:px-4 xl:px-6 py-2.5 sm:py-3 ${
               isOpen ? 'rounded-2xl sm:rounded-3xl' : 'rounded-full'
             }` 
             
-          : 'max-w-[1600px] w-full px-4 sm:px-8 py-3.5 sm:py-4'
+          : 'max-w-[1600px] w-full px-3 sm:px-4 lg:px-5 xl:px-7 py-3 sm:py-3.5'
       }`}>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2 xl:gap-3">
           
           {/* Logo Section */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all duration-300 group-hover:scale-105 overflow-hidden bg-white flex-shrink-0" style={{ border: '2.5px solid var(--theme-primary)', boxShadow: '0 0 0 4px color-mix(in srgb, var(--theme-primary) 15%, transparent)' }}>
+          <Link href="/" className="flex items-center gap-2 xl:gap-2.5 group flex-shrink-0">
+            <div className="w-9 h-9 lg:w-9 lg:h-9 xl:w-11 xl:h-11 rounded-full flex items-center justify-center transition-all duration-300 group-hover:scale-105 overflow-hidden bg-white flex-shrink-0" style={{ border: '2.5px solid var(--theme-primary)', boxShadow: '0 0 0 4px color-mix(in srgb, var(--theme-primary) 15%, transparent)' }}>
               <img 
                 src={logoUrl} 
                 alt={displayName} 
@@ -167,18 +167,18 @@ export function Navbar() {
                 className="w-full h-full object-contain" 
               />
             </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-gray-900 dark:text-white text-lg sm:text-xl tracking-tight leading-tight group-hover:text-[var(--theme-primary)] transition-colors">
+            <div className="flex flex-col min-w-0">
+              <span className="font-extrabold text-gray-900 dark:text-white text-sm lg:text-[14px] xl:text-[17px] 2xl:text-xl tracking-tight leading-tight group-hover:text-[var(--theme-primary)] transition-colors whitespace-nowrap">
                 {displayName}
               </span>
-              <span className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest hidden sm:block">
+              <span className="text-[8.5px] xl:text-[9.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest hidden sm:block whitespace-nowrap">
                 Journeys That Connect
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center gap-1 xl:gap-2 bg-gray-100/60 dark:bg-gray-800/60 p-1.5 rounded-full border border-gray-200/40 dark:border-gray-700/40 backdrop-blur-sm flex-nowrap relative">
+          <div className="hidden lg:flex items-center gap-0.5 2xl:gap-1 bg-gray-100/60 dark:bg-gray-800/60 p-1 rounded-full border border-gray-200/40 dark:border-gray-700/40 backdrop-blur-sm flex-nowrap relative flex-shrink min-w-0">
             {displayNavLinks.map((link: any) => {
               const isDom = link.id === 'domestic' || link.category === 'domestic' || link.label?.toLowerCase() === 'domestic';
               const isIntl = link.id === 'international' || link.category === 'international' || link.label?.toLowerCase() === 'international';
@@ -208,10 +208,10 @@ export function Navbar() {
                     <Link
                       href={pageUrl}
                       onClick={() => setActiveDropdown(null)}
-                      className="flex items-center gap-1 px-3 xl:px-4 py-2 text-gray-700 dark:text-gray-200 hover:text-[var(--theme-primary)] hover:bg-gray-100/70 dark:hover:bg-gray-800/70 rounded-full transition-all font-medium text-sm md:text-base whitespace-nowrap"
+                      className="flex items-center gap-0.5 xl:gap-1 px-2 xl:px-2.5 2xl:px-3.5 py-1.5 xl:py-2 text-gray-700 dark:text-gray-200 hover:text-[var(--theme-primary)] hover:bg-gray-100/70 dark:hover:bg-gray-800/70 rounded-full transition-all font-medium text-[11.5px] xl:text-[12.5px] 2xl:text-[14.5px] whitespace-nowrap"
                     >
                       {link.label}
-                      <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180" />
+                      <ChevronDown className="w-3 h-3 xl:w-3.5 xl:h-3.5 transition-transform group-hover:rotate-180" />
                     </Link>
                     
                     {/* Mega Dropdown Menu (Clean TravelGrow Style) */}
@@ -373,7 +373,7 @@ export function Navbar() {
                 <Link
                   key={link.id || link.label}
                   href={link.url}
-                  className="px-3 xl:px-4 py-2 text-gray-700 dark:text-gray-200 hover:text-[var(--theme-primary)] hover:bg-gray-100/70 dark:hover:bg-gray-800/70 rounded-full transition-all font-medium text-sm md:text-base whitespace-nowrap"
+                  className="px-2 xl:px-2.5 2xl:px-3.5 py-1.5 xl:py-2 text-gray-700 dark:text-gray-200 hover:text-[var(--theme-primary)] hover:bg-gray-100/70 dark:hover:bg-gray-800/70 rounded-full transition-all font-medium text-[11.5px] xl:text-[12.5px] 2xl:text-[14.5px] whitespace-nowrap"
                 >
                   {link.label}
                 </Link>
@@ -382,10 +382,10 @@ export function Navbar() {
           </div>
 
           {/* Right Action Buttons */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2 flex-shrink-0 relative z-10">
             <button
               onClick={() => setShowPlanTourModal(true)}
-              className="bg-gradient-to-r from-[var(--theme-primary)] to-[var(--theme-secondary)] text-white font-bold px-5 py-2.5 rounded-full text-sm shadow-md hover:shadow-xl transition-all duration-300 hover:scale-[1.03] active:scale-95"
+              className="bg-gradient-to-r from-[var(--theme-primary)] to-[var(--theme-secondary)] text-white font-bold px-3 xl:px-4 2xl:px-5 py-2 xl:py-2.5 rounded-full text-[11.5px] xl:text-[13px] 2xl:text-sm shadow-md hover:shadow-xl transition-all duration-300 hover:scale-[1.03] active:scale-95 whitespace-nowrap"
             >
               Plan Your Tour
             </button>

@@ -19,11 +19,11 @@ export function Footer() {
 
           {/* Contact */}
           <a
-            href="mailto:info@anantatravel.com" 
+            href="mailto:shreeanantatravels@gmail.com"
             className="flex items-center gap-2 text-sm text-gray-600 hover:text-blue-600 transition-colors"
           >
             <Mail className="w-4 h-4" />
-            <span>info@anantatravel.com</span>
+            <span>shreeanantatravels@gmail.com</span>
           </a>
 
           {/* Legal Links */}

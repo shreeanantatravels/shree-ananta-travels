@@ -45,6 +45,23 @@ export async function POST(req: Request) {
         );
       }
       folder = 'ananda-travel/blogs';
+    } else if (type === 'testimonial-video') {
+      const allowedVideoTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
+      const isAllowed = allowedVideoTypes.includes(file.type.toLowerCase()) ||
+        /\.(mp4|webm|mov)$/i.test(file.name);
+      if (!isAllowed) {
+        return NextResponse.json(
+          { success: false, message: 'Invalid format. Only MP4, WebM, or MOV videos are accepted.' },
+          { status: 400 }
+        );
+      }
+      if (file.size > 100 * 1024 * 1024) {
+        return NextResponse.json(
+          { success: false, message: 'Video size exceeds maximum limit of 100 MB.' },
+          { status: 400 }
+        );
+      }
+      folder = 'ananda-travel/testimonial-videos';
     }
 
     // Upload to Cloudinary

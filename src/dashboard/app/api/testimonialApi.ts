@@ -9,6 +9,7 @@ export interface TestimonialData {
   rating: number;
   review: string;
   avatarUrl: string;
+  videoUrl?: string;
   position: number;
   isActive: boolean;
   createdAt: string;

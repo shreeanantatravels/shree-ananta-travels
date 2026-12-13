@@ -10,7 +10,7 @@ import { InternationalPackages } from '../components/InternationalPackages';
 import { DestinationsCarousel } from '../components/DestinationsCarousel';
 import { PlanTourForm } from '../components/PlanTourForm';
 import { WhyTrustUs } from '../components/WhyTrustUs';
-import { Testimonials } from '../components/Testimonials';
+import { VideoTestimonials } from '../components/VideoTestimonials';
 import { FAQ } from '../components/FAQ';
 import { SeoOverviewSection } from '../components/SeoOverviewSection';
 import { SocialShareBar } from '../components/SocialShareBar';
@@ -35,7 +35,7 @@ export default function Home() {
         <DestinationsCarousel />
         <PlanTourForm />
         <WhyTrustUs />
-        <Testimonials />
+        <VideoTestimonials />
         <FAQ />
         <SeoOverviewSection />
         <SocialShareBar />

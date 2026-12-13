@@ -1,11 +1,12 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
 
 export interface ITestimonial extends Document {
-  customerName: string;
+  customerName?: string;
   destination?: string;
   rating: number;
-  review: string;
+  review?: string;
   avatarUrl?: string;
+  videoUrl?: string;
   position: number;
   isActive: boolean;
   createdAt: Date;
@@ -16,8 +17,8 @@ const TestimonialSchema = new Schema<ITestimonial>(
   {
     customerName: {
       type: String,
-      required: [true, 'Customer name is required'],
       trim: true,
+      default: '',
     },
     destination: {
       type: String,
@@ -32,10 +33,14 @@ const TestimonialSchema = new Schema<ITestimonial>(
     },
     review: {
       type: String,
-      required: [true, 'Review text is required'],
       trim: true,
+      default: '',
     },
     avatarUrl: {
+      type: String,
+      default: '',
+    },
+    videoUrl: {
       type: String,
       default: '',
     },

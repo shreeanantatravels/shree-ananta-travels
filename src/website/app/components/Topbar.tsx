@@ -47,12 +47,12 @@ export function Topbar() {
           100% { background-position: 200% 0; }
         }
       `}</style>
-      <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-4">
+      <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-2 sm:gap-4">
         
         {/* Left: Phone */}
         <a
           href={telHref}
-          className="flex items-center gap-1.5 hover:opacity-90 transition-opacity whitespace-nowrap"
+          className="flex items-center gap-1.5 hover:opacity-90 transition-opacity whitespace-nowrap flex-shrink-0"
         >
           <Phone className="w-3.5 h-3.5 fill-current text-white" />
           <span>{displayPhone}</span>
@@ -60,13 +60,13 @@ export function Topbar() {
 
         {/* Center: Offer Banner */}
         {showOffer && offerText ? (
-          <div className="text-center font-bold truncate max-w-[280px] sm:max-w-[480px] md:max-w-none">
+          <div className="text-center font-bold truncate min-w-0 max-w-[180px] sm:max-w-[360px] lg:max-w-[460px] xl:max-w-none">
             {offerText}
           </div>
         ) : <div />}
 
         {/* Right: Support Email & About Us */}
-        <div className="flex items-center gap-3.5 whitespace-nowrap">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 whitespace-nowrap flex-shrink-0">
           {email && (
             <div className="flex items-center gap-1.5 hover:opacity-90 transition-opacity">
               <Mail className="w-3.5 h-3.5 text-white" />
