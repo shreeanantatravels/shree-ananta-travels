@@ -1,21 +1,31 @@
 import type { Metadata } from "next";
-import { Poppins, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import "@website/styles/theme.css";
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const poppins = localFont({
+  src: [
+    { path: "./fonts/poppins-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins-latin-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/poppins-latin-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/poppins-latin-700.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-poppins",
   display: "swap",
+  fallback: ["system-ui", "-apple-system", "sans-serif"],
 });
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const montserrat = localFont({
+  src: [
+    { path: "./fonts/montserrat-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/montserrat-latin-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/montserrat-latin-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/montserrat-latin-700.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-montserrat",
   display: "swap",
+  fallback: ["system-ui", "-apple-system", "sans-serif"],
 });
 
 export const metadata: Metadata = {
