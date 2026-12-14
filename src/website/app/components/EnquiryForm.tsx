@@ -5,7 +5,6 @@ import {
   Mail,
   Phone,
   MapPin,
-  
   Calendar,
   Users,
   MessageSquare,
