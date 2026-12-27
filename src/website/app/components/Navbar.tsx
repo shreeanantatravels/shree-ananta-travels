@@ -6,6 +6,7 @@ import { useAgent, type AgentPackage } from '../context/AgentContext';
 import { PlanTourModal } from './PlanTourModal';
 import logoAsset from "../../assets/tgt-logo.png";
 import { toDestinationSlug } from '@/lib/utils/slugify';
+import { optimizeImageUrl } from '../utils/cloudinary';
 
 function formatLogoUrl(url: any): string {
   if (!url) return '';
@@ -65,7 +66,7 @@ export function Navbar() {
 
   const displayName = siteConfig?.companyName || (siteConfig as any)?.businessName || (agent ? (agent.businessName || agent.name) : 'Shree Ananta Travels');
   const rawLogo = siteConfig?.logoUrl || agent?.logo || '/uploads/shree-ananta-logo.webp';
-  const logoUrl = formatLogoUrl(rawLogo) || formatLogoUrl(logoAsset);
+  const logoUrl = optimizeImageUrl(formatLogoUrl(rawLogo) || formatLogoUrl(logoAsset), 200);
 
   const rawNavLinks = (siteConfig?.navLinks && siteConfig.navLinks.length > 0)
     ? siteConfig.navLinks

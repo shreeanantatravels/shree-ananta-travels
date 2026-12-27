@@ -23,6 +23,7 @@ import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 import { Topbar } from '../components/Topbar';
+import { optimizeImageUrl } from '../utils/cloudinary';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { ChatbotButton } from '../components/ChatbotButton';
@@ -338,7 +339,7 @@ export default function BlogDetailPage({
         <div className="max-w-5xl mx-auto px-4 -mt-4 pt-8">
           <div className="relative aspect-[16/9] rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl bg-gray-100 border border-gray-100">
             <img
-              src={article.coverImage}
+              src={optimizeImageUrl(article.coverImage, 1200)}
               alt={article.coverImageAlt || article.title}
               className="w-full h-full object-cover"
               loading="eager"
@@ -549,10 +550,11 @@ export default function BlogDetailPage({
                           }}
                         >
                           <img
-                            src={src}
+                            src={optimizeImageUrl(typeof src === 'string' ? src : '', 1000)}
                             alt={alt || 'Travel destination'}
                             className="w-full h-auto object-cover"
                             loading="lazy"
+                            decoding="async"
                             {...props}
                           />
                         </div>
@@ -751,7 +753,7 @@ export default function BlogDetailPage({
                       >
                         <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-gray-100 border border-gray-100">
                           <img
-                            src={pkg.imageUrl1 || "/uploads/shree-ananta-logo.webp"}
+                            src={optimizeImageUrl(pkg.imageUrl1, 200) || "/uploads/shree-ananta-logo.webp"}
                             alt={pkg.title}
                             className="w-full h-full object-cover group-hover/pkg:scale-105 transition-transform duration-300"
                             loading="lazy"
@@ -893,7 +895,7 @@ export default function BlogDetailPage({
                     className="relative aspect-[16/9] bg-gray-100 overflow-hidden block"
                   >
                     <img
-                      src={rel.coverImage}
+                      src={optimizeImageUrl(rel.coverImage, 640)}
                       alt={rel.coverImageAlt || rel.title}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"

@@ -23,6 +23,7 @@ import {
 import { toast } from "sonner";
 import { Topbar } from "../components/Topbar";
 import { Navbar } from "../components/Navbar";
+import { optimizeImageUrl } from "../utils/cloudinary";
 import { Footer } from "../components/Footer";
 import { ChatbotButton } from "../components/ChatbotButton";
 import { useAgent } from "../context/AgentContext";
@@ -257,7 +258,7 @@ export default function CategoryListingPage({
                           className="relative aspect-[16/9] w-full overflow-hidden bg-gray-100 block"
                         >
                           <img
-                            src={article.coverImage}
+                            src={optimizeImageUrl(article.coverImage, 800)}
                             alt={article.coverImageAlt || article.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                             loading="lazy"

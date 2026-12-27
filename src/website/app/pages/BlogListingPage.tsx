@@ -23,6 +23,7 @@ import { Footer } from "../components/Footer";
 import { ChatbotButton } from "../components/ChatbotButton";
 import { useAgent } from "../context/AgentContext";
 import { getDisplayPhone, getTelHref, getWhatsAppUrl } from "../utils/contactConfig";
+import { optimizeImageUrl } from "../utils/cloudinary";
 
 export interface BlogItem {
   _id: string;
@@ -211,7 +212,7 @@ export default function BlogListingPage({
                       className="relative aspect-[16/10] w-full overflow-hidden bg-gray-100 block"
                     >
                       <img
-                        src={post.coverImage}
+                        src={optimizeImageUrl(post.coverImage, 640)}
                         alt={post.coverImageAlt || post.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
@@ -337,7 +338,7 @@ export default function BlogListingPage({
                           className="relative aspect-[16/9] w-full overflow-hidden bg-gray-100 block"
                         >
                           <img
-                            src={article.coverImage}
+                            src={optimizeImageUrl(article.coverImage, 800)}
                             alt={article.coverImageAlt || article.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                             loading="lazy"
@@ -480,7 +481,7 @@ export default function BlogListingPage({
                         <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-gray-100 border border-gray-100">
                           <img
                             src={
-                              pkg.imageUrl1 || "/uploads/shree-ananta-logo.webp"
+                              optimizeImageUrl(pkg.imageUrl1, 200) || "/uploads/shree-ananta-logo.webp"
                             }
                             alt={pkg.title}
                             className="w-full h-full object-cover group-hover/pkg:scale-105 transition-transform duration-300"

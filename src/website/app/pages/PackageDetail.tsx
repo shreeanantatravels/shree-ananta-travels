@@ -43,10 +43,13 @@ import { PackageRouteMap } from "../components/PackageRouteMap";
 import { useState, useEffect } from "react";
 import { useAgent } from "../context/AgentContext";
 import { getDisplayPhone, getWhatsAppUrl } from "../utils/contactConfig";
+import { optimizeImageUrl } from "../utils/cloudinary";
 
 export function formatPackageData(pkg: any) {
   if (!pkg) return null;
-  const images = [pkg.imageUrl1, pkg.imageUrl2, pkg.imageUrl3, pkg.imageUrl4].filter(Boolean);
+  const images = [pkg.imageUrl1, pkg.imageUrl2, pkg.imageUrl3, pkg.imageUrl4]
+    .filter(Boolean)
+    .map((img: string) => optimizeImageUrl(img, 1200));
 
   return {
     id: pkg._id?.toString() || pkg.id,
@@ -1979,7 +1982,7 @@ export default function PackageDetail({ initialPackage }: { initialPackage?: any
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {relatedPackages.map((rel: any) => {
-                const relImg = rel.imageUrl1 || rel.imageUrl2 || "/uploads/shree-ananta-logo.jpg";
+                const relImg = optimizeImageUrl(rel.imageUrl1 || rel.imageUrl2, 640) || "/uploads/shree-ananta-logo.jpg";
                 const relPrice =
                   rel.discountedPrice && rel.discountedPrice > 0
                     ? `₹${rel.discountedPrice.toLocaleString()}`

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowUpRight, MapPin, Clock, Star } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useAgent } from '../context/AgentContext';
+import { optimizeImageUrl } from '../utils/cloudinary';
 
 interface DealItem {
   id: string;
@@ -24,8 +25,9 @@ interface DealCardProps {
 }
 
 function DealCard({ deal, className = '' }: DealCardProps) {
-  const [imgSrc, setImgSrc] = useState(deal.image);
-  useEffect(() => { setImgSrc(deal.image); }, [deal.image]);
+  const optimizedSrc = optimizeImageUrl(deal.image, 640);
+  const [imgSrc, setImgSrc] = useState(optimizedSrc);
+  useEffect(() => { setImgSrc(optimizeImageUrl(deal.image, 640)); }, [deal.image]);
 
   const packageHref = `/packages/${deal.slug || deal.id}`;
 

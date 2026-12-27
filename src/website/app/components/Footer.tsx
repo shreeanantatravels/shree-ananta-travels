@@ -8,6 +8,7 @@ import { getDisplayPhone, getTelHref, getWhatsAppUrl } from '../utils/contactCon
 import { PlanTourModal } from './PlanTourModal';
 import { ProtectedEmail } from './ProtectedEmail';
 import logo from "../../assets/tgt-logo.png";
+import { optimizeImageUrl } from '../utils/cloudinary';
 
 export function Footer() {
   const { agent, siteConfig } = useAgent();
@@ -40,7 +41,7 @@ export function Footer() {
   }
 
   const rawLogo = siteConfig?.logoUrl || agent?.logo || '/uploads/shree-ananta-logo.webp';
-  const logoUrl = formatLogoUrl(rawLogo) || formatLogoUrl(logo);
+  const logoUrl = optimizeImageUrl(formatLogoUrl(rawLogo) || formatLogoUrl(logo), 200);
 
   const socialIconBaseClass = "w-10 h-10 rounded-full flex items-center justify-center transition-all transform hover:scale-110";
 

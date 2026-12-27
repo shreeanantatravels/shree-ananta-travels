@@ -8,6 +8,7 @@ import { Footer } from '../components/Footer';
 import { ChatbotButton } from '../components/ChatbotButton';
 import { PackageCard } from '../components/PackageCard';
 import { ArrowLeft, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { optimizeImageUrl } from '../utils/cloudinary';
 
 /* ── Theme map ─────────────────────────────────────────────────── */
 const THEMES: Record<string, { primary: string; gradient: string; accent: string }> = {
@@ -182,7 +183,7 @@ export default function AgentMarketplacePage({
                {[...marqueeItems, ...marqueeItems].map((pkg, i) => (
                   <div key={`col1-${i}`} className="w-full rounded-2xl shadow-sm overflow-hidden shrink-0">
                      <img 
-                       src={pkg.imageUrl1 || 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&q=70&auto=format'} 
+                       src={optimizeImageUrl(pkg.imageUrl1, 400) || 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&q=70&auto=format'} 
                        className="w-full h-40 object-cover" 
                        loading="lazy"
                        decoding="async"
@@ -198,7 +199,7 @@ export default function AgentMarketplacePage({
                {[...marqueeItems, ...marqueeItems].reverse().map((pkg, i) => (
                   <div key={`col2-${i}`} className="w-full rounded-2xl shadow-sm overflow-hidden shrink-0">
                      <img 
-                       src={pkg.imageUrl2 || pkg.imageUrl1 || 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&q=70&auto=format'} 
+                       src={optimizeImageUrl(pkg.imageUrl2 || pkg.imageUrl1, 400) || 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&q=70&auto=format'} 
                        className="w-full h-56 object-cover" 
                        loading="lazy"
                        decoding="async"
@@ -214,7 +215,7 @@ export default function AgentMarketplacePage({
                {[...marqueeItems, ...marqueeItems].map((pkg, i) => (
                   <div key={`col3-${i}`} className="w-full rounded-2xl shadow-sm overflow-hidden shrink-0">
                      <img 
-                       src={pkg.imageUrl2 || pkg.imageUrl1 || 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&q=70&auto=format'} 
+                       src={optimizeImageUrl(pkg.imageUrl2 || pkg.imageUrl1, 400) || 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&q=70&auto=format'} 
                        className="w-full h-48 object-cover" 
                        loading="lazy"
                        decoding="async"
@@ -230,7 +231,7 @@ export default function AgentMarketplacePage({
                {[...marqueeItems, ...marqueeItems].reverse().map((pkg, i) => (
                   <div key={`col4-${i}`} className="w-full rounded-2xl shadow-sm overflow-hidden shrink-0">
                      <img 
-                       src={pkg.imageUrl1 || 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&q=70&auto=format'} 
+                       src={optimizeImageUrl(pkg.imageUrl1, 400) || 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&q=70&auto=format'} 
                        className="w-full h-64 object-cover" 
                        loading="lazy"
                        decoding="async"

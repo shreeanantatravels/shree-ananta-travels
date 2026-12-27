@@ -14,6 +14,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { Testimonials } from './Testimonials';
+import { getCloudinaryVideoPoster } from '../utils/cloudinary';
 
 interface VideoTestimonialItem {
   id: string;
@@ -21,6 +22,7 @@ interface VideoTestimonialItem {
   destination?: string;
   rating: number;
   videoUrl: string;
+  posterUrl?: string;
   initials: string;
   isYouTube: boolean;
   embedUrl?: string;
@@ -61,6 +63,7 @@ function SoundBars({ active }: { active: boolean }) {
 export function VideoTestimonials() {
   const [apiTestimonials, setApiTestimonials] = useState<any[] | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [startedIds, setStartedIds] = useState<Record<string, boolean>>({});
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const iframeRefs = useRef<Record<string, HTMLIFrameElement | null>>({});
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -91,6 +94,7 @@ export function VideoTestimonials() {
           destination: t.destination || '',
           rating: t.rating || 5,
           videoUrl: t.videoUrl,
+          posterUrl: ytId ? undefined : getCloudinaryVideoPoster(t.videoUrl, 640),
           initials: t.customerName
             ? t.customerName
                 .split(' ')
@@ -119,6 +123,7 @@ export function VideoTestimonials() {
   }, [activeId]);
 
   const toggleAudio = useCallback((id: string) => {
+    setStartedIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
     setActiveId((prev) => (prev === id ? null : id));
   }, []);
 
@@ -432,7 +437,7 @@ export function VideoTestimonials() {
                             : 'w-56 sm:w-64 md:w-72'
                         }`}
                       >
-                        {/* Media Layer */}
+                        {/* Media Layer (Poster first to avoid downloading heavy MP4s until clicked) */}
                         {item.isYouTube ? (
                           <iframe
                             ref={(el) => {
@@ -440,20 +445,38 @@ export function VideoTestimonials() {
                             }}
                             src={item.embedUrl}
                             title={`${item.customerName || 'Traveler'} testimonial`}
+                            loading="lazy"
                             className="absolute inset-0 w-full h-full pointer-events-none"
                             allow="autoplay; encrypted-media"
                           />
-                        ) : (
+                        ) : startedIds[item.id] ? (
                           <video
                             ref={(el) => {
                               videoRefs.current[item.id] = el;
                             }}
                             src={item.videoUrl}
+                            poster={item.posterUrl}
                             autoPlay
-                            muted
+                            muted={activeId !== item.id}
                             loop
                             playsInline
                             className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                        ) : item.posterUrl ? (
+                          <img
+                            src={item.posterUrl}
+                            alt={`${item.customerName || 'Traveler'} video testimonial`}
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <video
+                            src={item.videoUrl}
+                            preload="none"
+                            muted
+                            playsInline
+                            className="absolute inset-0 w-full h-full object-cover"
                           />
                         )}
 
@@ -496,12 +519,27 @@ export function VideoTestimonials() {
                           </div>
                         </div>
 
-                        {/* Center Hover Cue */}
+                        {/* Center Play / Audio Cue */}
                         {!isUnmuted && (
-                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-300 scale-90 group-hover:scale-100">
-                            <div className="px-4 py-2 rounded-full bg-black/50 backdrop-blur-md border border-white/25 flex items-center gap-2 text-white text-xs font-bold shadow-xl">
-                              <Volume2 className="w-4 h-4 text-amber-300" />
-                              <span>Tap for sound</span>
+                          <div
+                            className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all duration-300 ${
+                              !item.isYouTube && !startedIds[item.id]
+                                ? 'opacity-100 scale-100'
+                                : 'opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100'
+                            }`}
+                          >
+                            <div className="px-4 py-2 rounded-full bg-black/55 backdrop-blur-md border border-white/25 flex items-center gap-2 text-white text-xs font-bold shadow-xl">
+                              {!item.isYouTube && !startedIds[item.id] ? (
+                                <>
+                                  <Play className="w-4 h-4 text-amber-300 fill-current" />
+                                  <span>Watch story</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Volume2 className="w-4 h-4 text-amber-300" />
+                                  <span>Tap for sound</span>
+                                </>
+                              )}
                             </div>
                           </div>
                         )}

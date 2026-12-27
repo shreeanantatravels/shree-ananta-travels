@@ -5,6 +5,7 @@ import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import Link from 'next/link';
 
 import { useAgent } from '../context/AgentContext';
+import { optimizeImageUrl } from '../utils/cloudinary';
 
 interface PackageCardProps {
   id: string;
@@ -30,19 +31,7 @@ interface PackageCardProps {
 }
 
 function optimizeCardImageUrl(url: string): string {
-  if (!url) return '';
-  if (url.includes('images.unsplash.com')) {
-    try {
-      const parsed = new URL(url);
-      parsed.searchParams.set('w', '600');
-      parsed.searchParams.set('q', '75');
-      parsed.searchParams.set('auto', 'format');
-      return parsed.toString();
-    } catch {
-      return url;
-    }
-  }
-  return url;
+  return optimizeImageUrl(url, 640);
 }
 
 export function PackageCard({

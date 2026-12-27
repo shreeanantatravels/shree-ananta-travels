@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useAgent } from '../context/AgentContext';
 import { toDestinationSlug } from '@/lib/utils/slugify';
+import { optimizeImageUrl } from '../utils/cloudinary';
 
 
 
@@ -98,7 +99,7 @@ function CarouselSection({ subtitle, title, destinations }: CarouselSectionProps
               >
                 <div className="w-full h-full rounded-full overflow-hidden relative">
                   <img
-                    src={dest.image}
+                    src={optimizeImageUrl(dest.image, 480)}
                     alt={dest.name}
                     loading="lazy"
                     decoding="async"

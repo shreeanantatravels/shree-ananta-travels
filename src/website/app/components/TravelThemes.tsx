@@ -1,5 +1,6 @@
 "use client";
 import Link from 'next/link';
+import { optimizeImageUrl } from '../utils/cloudinary';
 import { useState, useEffect, useRef } from 'react';
 import { ArrowUpRight, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -221,8 +222,10 @@ export function TravelThemes() {
                   <div className="absolute inset-0 z-0">
                     {theme.image ? (
                       <img
-                        src={theme.image}
+                        src={optimizeImageUrl(theme.image, 480)}
                         alt={theme.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover transform group-hover:scale-115 transition-transform duration-700 ease-out"
                       />
                     ) : (

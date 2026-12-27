@@ -6,6 +6,7 @@ import { Search } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useAgent } from '../context/AgentContext';
 import { toDestinationSlug } from '@/lib/utils/slugify';
+import { optimizeImageUrl } from '../utils/cloudinary';
 
 /* ── Cloudinary Image Optimization Helpers ────────────────────────── */
 const getOptimizedCloudinaryUrl = (url: string, width = 1920) => {
@@ -244,7 +245,7 @@ export function HeroSection() {
               <div className="w-10 h-10 rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 flex-shrink-0 flex items-center justify-center border border-gray-100 dark:border-gray-700">
                 {item.image ? (
                   <img 
-                    src={item.image} 
+                    src={optimizeImageUrl(item.image, 160)} 
                     alt={item.title || "Travel Destination"} 
                     loading="lazy"
                     decoding="async"
